@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0500037] - 2026-12-23 21:01:49 IST
+
+- **Progression**: `a700aa2` --> `832c8be` --> `0500037`
+- **Old Commit Hash**: `a700aa2` (changelog commit: `832c8be`)
+- **New Commit Hash**: `0500037`
+- **Timestamp (IST)**: `2026-12-23 21:01:49 IST`
+- **Commit Message**: `feat(m2): add body language, meow decoder and litter-habit guides`
+
+### Progression Summary
+Implemented Milestone 2 Decode guides inside Source-Code/ (8 new files, 2 updated) with offline seed data for body language (12), meows (10), and litter habits (10).
+Added GuideItem model, GuideItemCard, GuideDetailSheet, and 3-tab DecodeScreen with live search, severity FilterChips, and urgent litter banner.
+Wired DecodeScreen into AppShell and added unit/widget tests in decode_guide_test.dart (plus updated widget_test.dart).
+Screenshot not captured and flutter analyze/test not run because Flutter is not installed on this machine yet.
+
+### Keylogger Report
+Checked the newest log setup/keylogger/Windows/logs/2026-12-23__20-01-35.log (950 bytes, last updated at 20:10:37 IST).
+It still contains only earlier Edge browsing and File Explorer moves from before Milestone 1.
+No new log file or appended entries exist for Milestone 2 implementation.
+The keylogger does not appear to be running right now; start setup/keylogger/Windows/run.ps1 if session logging is needed.
+
+---
+
 ## [a700aa2] - 2026-12-23 20:55:19 IST
 
 - **Progression**: `b1ace5d` --> `5401bb0` --> `a700aa2`
