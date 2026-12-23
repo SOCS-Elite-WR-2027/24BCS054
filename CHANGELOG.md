@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f97e2be] - 2026-12-23 21:42:50 IST
+
+- **Progression**: `fa7505a` --> `ac545ca` --> `f97e2be`
+- **Old Commit Hash**: `fa7505a` (changelog commit: `ac545ca`)
+- **New Commit Hash**: `f97e2be`
+- **Timestamp (IST)**: `2026-12-23 21:42:50 IST`
+- **Commit Message**: `feat(m6): harden local persistence, polish empty states, add tests and update README`
+
+### Progression Summary
+Completed Milestone 6 inside Source-Code/ and README.md: hardened local SharedPreferences persistence (schema v1, corrupt-data recovery, JSON export).
+Added 10-day sample_logs_seed, Local Data & Backup tools in SettingsScreen (load sample, clear logs, reset all), and removed unused placeholder widget.
+Unified empty states across Decode, Track, Alerts, and Enrichment via EmptyStateView, and added storage_serialization_test.dart plus Settings theme check.
+Screenshot not captured and flutter analyze/test/build not run because Flutter is not installed locally yet.
+
+### Keylogger Report
+Checked the newest log setup/keylogger/Windows/logs/2026-12-23__20-01-35.log (950 bytes, last updated at 20:10:37 IST).
+It still contains only earlier Edge browsing and File Explorer moves from before Milestone 1.
+No new log file or appended entries exist for Milestone 6 implementation.
+The keylogger does not appear to be running right now; start setup/keylogger/Windows/run.ps1 if session logging is needed.
+
+---
+
 ## [fa7505a] - 2026-12-23 21:33:54 IST
 
 - **Progression**: `63af68c` --> `99e6081` --> `fa7505a`
