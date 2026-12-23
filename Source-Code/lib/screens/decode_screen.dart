@@ -5,6 +5,7 @@ import '../data/body_language_seed.dart';
 import '../data/litter_habits_seed.dart';
 import '../data/meow_decoder_seed.dart';
 import '../models/guide_item.dart';
+import '../widgets/empty_state_view.dart';
 import '../widgets/guide_detail_sheet.dart';
 import '../widgets/guide_item_card.dart';
 
@@ -225,40 +226,12 @@ class _GuideListView extends StatelessWidget {
     final colors = theme.colorScheme;
 
     if (items.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(
-                Icons.search_off_rounded,
-                size: 44,
-                color: colors.onSurfaceVariant,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'No matching cues found',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Try another keyword or clear your filters.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 14),
-              OutlinedButton.icon(
-                onPressed: onClearFilters,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Clear filters'),
-              ),
-            ],
-          ),
-        ),
+      return EmptyStateView(
+        icon: Icons.search_off_rounded,
+        title: 'No matching cues found',
+        subtitle: 'Try another keyword or clear your filters.',
+        actionLabel: 'Clear filters',
+        onAction: onClearFilters,
       );
     }
 

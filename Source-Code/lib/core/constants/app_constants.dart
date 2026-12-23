@@ -5,6 +5,8 @@ class AppConstants {
   static const String appTagline = 'Understand every purr, meow & habit.';
 
   // SharedPreferences keys
+  static const int storageSchemaVersion = 1;
+  static const String schemaVersionKey = 'catchat_schema_version_v1';
   static const String profileKey = 'catchat_profile_v1';
   static const String themeModeKey = 'catchat_theme_mode_v1';
   static const String logsKey = 'catchat_logs_v1';

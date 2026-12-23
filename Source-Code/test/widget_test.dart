@@ -59,5 +59,16 @@ void main() {
     await tester.tap(find.text('Play'));
     await tester.pumpAndSettle();
     expect(find.text('DIY Play & Enrichment'), findsOneWidget);
+
+    // Return Home and open SettingsScreen.
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings & Cat Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings & Profile'), findsOneWidget);
+    expect(find.text('Theme Mode'), findsOneWidget);
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(controller.themeMode, ThemeMode.dark);
   });
 }

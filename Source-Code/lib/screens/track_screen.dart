@@ -4,6 +4,7 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/date_utils.dart';
 import '../models/care_log_entry.dart';
 import '../state/catchat_controller.dart';
+import '../widgets/empty_state_view.dart';
 import '../widgets/log_entry_card.dart';
 import '../widgets/log_entry_sheet.dart';
 import '../widgets/weekly_pattern_chart.dart';
@@ -259,34 +260,17 @@ class _TrackScreenState extends State<TrackScreen> {
                 const SizedBox(height: 12),
 
                 if (dayLogs.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        children: <Widget>[
-                          Icon(
-                            Icons.pets_rounded,
-                            size: 38,
-                            color: colors.onSurfaceVariant,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'No logs for ${AppDateUtils.relativeDayLabel(_selectedDay)}',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Tap a quick tile above or Log Event to record play, meals, or litter-box habits.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
+                  EmptyStateView(
+                    compact: true,
+                    icon: Icons.pets_rounded,
+                    title:
+                        'No logs for ${AppDateUtils.relativeDayLabel(_selectedDay)}',
+                    subtitle:
+                        'Tap a quick tile above or Log Event to record play, meals, or litter-box habits.',
+                    actionLabel: 'Log first event',
+                    actionIcon: Icons.add_rounded,
+                    onAction: () =>
+                        _openCreateSheet(type: _filterType ?? CareLogType.play),
                   )
                 else
                   ...dayLogs.map(

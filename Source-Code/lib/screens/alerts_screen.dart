@@ -5,6 +5,7 @@ import '../core/theme/app_theme.dart';
 import '../models/wellness_alert.dart';
 import '../state/catchat_controller.dart';
 import '../widgets/alert_card.dart';
+import '../widgets/empty_state_view.dart';
 
 enum _AlertFilter {
   active('Active'),
@@ -150,34 +151,18 @@ class _AlertsScreenState extends State<AlertsScreen> {
                 ),
                 const SizedBox(height: 14),
                 if (filtered.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        children: <Widget>[
-                          Icon(
-                            Icons.spa_outlined,
-                            size: 38,
-                            color: colors.primary,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Nothing in "${_filter.label}"',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Keep logging daily routines to keep your cat’s wellness baseline fresh.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
+                  EmptyStateView(
+                    compact: true,
+                    icon: Icons.spa_outlined,
+                    title: 'Nothing in "${_filter.label}"',
+                    subtitle:
+                        'Keep logging daily routines to keep your cat’s wellness baseline fresh.',
+                    actionLabel: _filter == _AlertFilter.all
+                        ? null
+                        : 'Show all notes',
+                    onAction: _filter == _AlertFilter.all
+                        ? null
+                        : () => setState(() => _filter = _AlertFilter.all),
                   )
                 else
                   ...filtered.map(

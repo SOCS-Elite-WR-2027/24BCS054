@@ -16,7 +16,19 @@ class LocalStorageService {
 
   static Future<LocalStorageService> create() async {
     final prefs = await SharedPreferences.getInstance();
-    return LocalStorageService(prefs);
+    final service = LocalStorageService(prefs);
+    await service._ensureSchemaVersion();
+    return service;
+  }
+
+  Future<void> _ensureSchemaVersion() async {
+    final stored = _prefs.getInt(AppConstants.schemaVersionKey);
+    if (stored != AppConstants.storageSchemaVersion) {
+      await _prefs.setInt(
+        AppConstants.schemaVersionKey,
+        AppConstants.storageSchemaVersion,
+      );
+    }
   }
 
   CatProfile loadProfile() {
@@ -68,10 +80,16 @@ class LocalStorageService {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is List<dynamic>) {
-        final logs = decoded
-            .whereType<Map<String, dynamic>>()
-            .map(CareLogEntry.fromJson)
-            .toList();
+        final logs = <CareLogEntry>[];
+        for (final item in decoded) {
+          if (item is Map<String, dynamic>) {
+            try {
+              logs.add(CareLogEntry.fromJson(item));
+            } catch (_) {
+              // Skip any malformed single row instead of losing valid logs.
+            }
+          }
+        }
         logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
         return logs;
       }
@@ -140,11 +158,27 @@ class LocalStorageService {
     );
   }
 
+  String exportSnapshotJson() {
+    final payload = <String, dynamic>{
+      'schemaVersion': AppConstants.storageSchemaVersion,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'profile': loadProfile().toJson(),
+      'themeMode': loadThemeMode().name,
+      'logs': loadLogs().map((entry) => entry.toJson()).toList(),
+      'acknowledgedAlertIds': loadAcknowledgedAlertIds().toList(),
+      'enrichmentStates': loadEnrichmentStates().map(
+        (key, value) => MapEntry<String, dynamic>(key, value.toJson()),
+      ),
+    };
+    return const JsonEncoder.withIndent('  ').convert(payload);
+  }
+
   Future<void> clearAll() async {
     await _prefs.remove(AppConstants.profileKey);
     await _prefs.remove(AppConstants.themeModeKey);
     await _prefs.remove(AppConstants.logsKey);
     await _prefs.remove(AppConstants.alertsAckKey);
     await _prefs.remove(AppConstants.enrichmentStateKey);
+    await _ensureSchemaVersion();
   }
 }

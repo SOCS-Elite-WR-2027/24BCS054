@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/utils/date_utils.dart';
 import '../data/enrichment_seed.dart';
+import '../data/sample_logs_seed.dart';
 import '../models/care_log_entry.dart';
 import '../models/cat_profile.dart';
 import '../models/enrichment_idea.dart';
@@ -239,4 +240,35 @@ class CatChatController extends ChangeNotifier {
     await _storage.saveEnrichmentStates(_enrichmentStates);
     notifyListeners();
   }
+
+  // --- Local data management ---
+
+  Future<void> loadSampleData({DateTime? now}) async {
+    _logs = buildSampleLogs(now: now);
+    _acknowledgedAlertIds = <String>{};
+    await _storage.saveLogs(_logs);
+    await _storage.saveAcknowledgedAlertIds(_acknowledgedAlertIds);
+    notifyListeners();
+  }
+
+  Future<void> clearAllLogs() async {
+    _logs = <CareLogEntry>[];
+    _acknowledgedAlertIds = <String>{};
+    await _storage.saveLogs(_logs);
+    await _storage.saveAcknowledgedAlertIds(_acknowledgedAlertIds);
+    notifyListeners();
+  }
+
+  Future<void> resetAllData() async {
+    await _storage.clearAll();
+    _profile = CatProfile.initial();
+    _themeMode = ThemeMode.system;
+    _logs = <CareLogEntry>[];
+    _acknowledgedAlertIds = <String>{};
+    _enrichmentStates = <String, EnrichmentIdeaState>{};
+    _selectedTabIndex = 0;
+    notifyListeners();
+  }
+
+  String exportDataJson() => _storage.exportSnapshotJson();
 }

@@ -4,6 +4,7 @@ import '../core/theme/app_theme.dart';
 import '../data/enrichment_seed.dart';
 import '../models/enrichment_idea.dart';
 import '../state/catchat_controller.dart';
+import '../widgets/empty_state_view.dart';
 import '../widgets/enrichment_card.dart';
 import '../widgets/enrichment_detail_sheet.dart';
 
@@ -163,40 +164,13 @@ class _EnrichmentScreenState extends State<EnrichmentScreen> {
                 const SizedBox(height: 6),
                 Expanded(
                   child: filtered.isEmpty
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Icon(
-                                  Icons.toys_outlined,
-                                  size: 42,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  'No DIY ideas match',
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Try a different keyword or reset your filters.',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 14),
-                                OutlinedButton.icon(
-                                  onPressed: _clearFilters,
-                                  icon: const Icon(Icons.refresh_rounded),
-                                  label: const Text('Clear filters'),
-                                ),
-                              ],
-                            ),
-                          ),
+                      ? EmptyStateView(
+                          icon: Icons.toys_outlined,
+                          title: 'No DIY ideas match',
+                          subtitle:
+                              'Try a different keyword or reset your filters.',
+                          actionLabel: 'Clear filters',
+                          onAction: _clearFilters,
                         )
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),

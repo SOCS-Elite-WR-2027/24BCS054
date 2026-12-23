@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_constants.dart';
+import '../core/theme/app_theme.dart';
 import '../state/catchat_controller.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -58,9 +60,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _confirmAndRun({
+    required String title,
+    required String content,
+    required String confirmLabel,
+    required Future<void> Function() action,
+    String? successMessage,
+    bool popSettingsAfter = false,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(content),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await action();
+    if (!mounted) return;
+    if (successMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(successMessage)),
+      );
+    }
+    if (popSettingsAfter) {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final status = context.statusColors;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings & Profile')),
@@ -210,15 +252,98 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final navigator = Navigator.of(context);
-                      await widget.controller.resetOnboarding();
-                      navigator.pop();
-                    },
-                    icon: const Icon(Icons.replay_rounded),
-                    label: const Text('Re-run Onboarding'),
+                  Text(
+                    'Local Data & Backup',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
+                  const SizedBox(height: 10),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(
+                            'Stored offline on this device: '
+                            '${widget.controller.logs.length} logs • '
+                            '${widget.controller.favoriteIdeaCount} saved DIY ideas • '
+                            '${widget.controller.activeAlerts.where((a) => a.acknowledged).length} reviewed alerts.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          OutlinedButton.icon(
+                            onPressed: () => _confirmAndRun(
+                              title: 'Load 10-day sample history?',
+                              content:
+                                  'This replaces current tracker logs with realistic sample play, feeding, and litter entries (including subtle changes) so you can preview charts and wellness alerts.',
+                              confirmLabel: 'Load Sample',
+                              action: widget.controller.loadSampleData,
+                              successMessage:
+                                  'Loaded 10 days of sample history.',
+                            ),
+                            icon: const Icon(Icons.auto_graph_rounded),
+                            label: const Text('Load 10-Day Sample History'),
+                          ),
+                          const SizedBox(height: 10),
+                          OutlinedButton.icon(
+                            onPressed: widget.controller.logs.isEmpty
+                                ? null
+                                : () => _confirmAndRun(
+                                      title: 'Clear tracker logs?',
+                                      content:
+                                          'Deletes all logged play, feeding, and litter entries and reviewed alert marks. Your cat profile and theme stay saved.',
+                                      confirmLabel: 'Clear Logs',
+                                      action: widget.controller.clearAllLogs,
+                                      successMessage: 'Tracker logs cleared.',
+                                    ),
+                            icon: const Icon(Icons.delete_sweep_outlined),
+                            label: const Text('Clear Tracker Logs'),
+                          ),
+                          const SizedBox(height: 10),
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              final navigator = Navigator.of(context);
+                              await widget.controller.resetOnboarding();
+                              navigator.pop();
+                            },
+                            icon: const Icon(Icons.replay_rounded),
+                            label: const Text('Re-run Onboarding'),
+                          ),
+                          const SizedBox(height: 10),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: status.urgent,
+                              side: BorderSide(color: status.urgent),
+                            ),
+                            onPressed: () => _confirmAndRun(
+                              title: 'Reset all local data?',
+                              content:
+                                  'Erases your cat profile, theme preference, tracker logs, alert history, and DIY favorites from this device.',
+                              confirmLabel: 'Reset All',
+                              action: widget.controller.resetAllData,
+                              popSettingsAfter: true,
+                            ),
+                            icon: const Icon(Icons.restore_rounded),
+                            label: const Text('Reset All Local Data'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '${AppConstants.appName} v1.0.0 • Offline-first (schema v${AppConstants.storageSchemaVersion})',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
                 ],
               ),
             );
