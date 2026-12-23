@@ -37,9 +37,11 @@ void main() {
     expect(find.text('Alerts'), findsOneWidget);
     expect(find.text('Play'), findsOneWidget);
 
-    // Switch to Decode placeholder tab.
+    // Switch to Decode tab and verify Milestone 2 guide loads.
     await tester.tap(find.text('Decode'));
     await tester.pumpAndSettle();
-    expect(find.text('Coming in Milestone 2'), findsOneWidget);
+    expect(find.text('Body Language'), findsOneWidget);
+    expect(find.text('Meows'), findsOneWidget);
+    expect(find.text('Litter Habits'), findsOneWidget);
   });
 }

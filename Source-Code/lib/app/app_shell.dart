@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../screens/decode_screen.dart';
 import '../screens/home_screen.dart';
 import '../state/catchat_controller.dart';
 import '../widgets/milestone_placeholder_view.dart';
@@ -19,19 +20,7 @@ class AppShell extends StatelessWidget {
       builder: (context, _) {
         final pages = <Widget>[
           HomeScreen(controller: controller),
-          MilestonePlaceholderView(
-            title: 'Decode',
-            milestoneTag: 'Coming in Milestone 2',
-            icon: Icons.hearing_rounded,
-            description:
-                'Understand your cat’s body language, meow types, and litter-box cues with an offline reference guide.',
-            highlights: const <String>[
-              'Body language cues (tail, ears, eyes, posture, purring)',
-              'Meow decoder with context and suggested responses',
-              'Litter-habit guide distinguishing normal vs urgent signs',
-            ],
-            onBackToHome: () => controller.setSelectedTab(0),
-          ),
+          const DecodeScreen(),
           MilestonePlaceholderView(
             title: 'Track',
             milestoneTag: 'Coming in Milestone 3',
