@@ -85,6 +85,27 @@ class LocalStorageService {
     await _prefs.setString(AppConstants.logsKey, jsonEncode(payload));
   }
 
+  Set<String> loadAcknowledgedAlertIds() {
+    final raw = _prefs.getString(AppConstants.alertsAckKey);
+    if (raw == null || raw.isEmpty) return <String>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List<dynamic>) {
+        return decoded.whereType<String>().toSet();
+      }
+    } catch (_) {
+      // Fall back to empty set if stored JSON is corrupted.
+    }
+    return <String>{};
+  }
+
+  Future<void> saveAcknowledgedAlertIds(Set<String> ids) async {
+    await _prefs.setString(
+      AppConstants.alertsAckKey,
+      jsonEncode(ids.toList()),
+    );
+  }
+
   Future<void> clearAll() async {
     await _prefs.remove(AppConstants.profileKey);
     await _prefs.remove(AppConstants.themeModeKey);

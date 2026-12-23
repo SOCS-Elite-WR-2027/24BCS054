@@ -49,5 +49,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('7-Day Pattern'), findsOneWidget);
     expect(find.text('Daily Timeline'), findsOneWidget);
+
+    // Switch to Alerts tab and verify Milestone 4 screen loads.
+    await tester.tap(find.text('Alerts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wellness Alerts'), findsOneWidget);
   });
 }

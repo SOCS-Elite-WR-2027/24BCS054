@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/utils/date_utils.dart';
 import '../models/care_log_entry.dart';
 import '../models/cat_profile.dart';
+import '../models/wellness_alert.dart';
+import '../services/anomaly_detector_service.dart';
 import '../services/local_storage_service.dart';
 
 /// Root application state for CatChat.
@@ -10,13 +12,15 @@ class CatChatController extends ChangeNotifier {
   CatChatController(this._storage)
       : _profile = _storage.loadProfile(),
         _themeMode = _storage.loadThemeMode(),
-        _logs = _storage.loadLogs();
+        _logs = _storage.loadLogs(),
+        _acknowledgedAlertIds = _storage.loadAcknowledgedAlertIds();
 
   final LocalStorageService _storage;
 
   CatProfile _profile;
   ThemeMode _themeMode;
   List<CareLogEntry> _logs;
+  Set<String> _acknowledgedAlertIds;
   int _selectedTabIndex = 0;
 
   CatProfile get profile => _profile;
@@ -156,5 +160,36 @@ class CatChatController extends ChangeNotifier {
   Future<void> restoreLog(CareLogEntry entry) async {
     if (_logs.any((item) => item.id == entry.id)) return;
     await addLog(entry);
+  }
+
+  // --- Wellness alerts ---
+
+  List<WellnessAlert> get activeAlerts => AnomalyDetectorService.analyze(
+        logs: _logs,
+        profile: _profile,
+        acknowledgedIds: _acknowledgedAlertIds,
+      );
+
+  List<WellnessAlert> get unacknowledgedActionableAlerts => activeAlerts
+      .where((alert) => alert.isActionable && !alert.acknowledged)
+      .toList();
+
+  int get actionableAlertCount => unacknowledgedActionableAlerts.length;
+
+  WellnessAlert? get topActionableAlert {
+    final list = unacknowledgedActionableAlerts;
+    return list.isEmpty ? null : list.first;
+  }
+
+  Future<void> toggleAlertAcknowledged(String alertId) async {
+    final next = <String>{..._acknowledgedAlertIds};
+    if (next.contains(alertId)) {
+      next.remove(alertId);
+    } else {
+      next.add(alertId);
+    }
+    _acknowledgedAlertIds = next;
+    await _storage.saveAcknowledgedAlertIds(_acknowledgedAlertIds);
+    notifyListeners();
   }
 }

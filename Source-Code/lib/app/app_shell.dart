@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../screens/alerts_screen.dart';
 import '../screens/decode_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/track_screen.dart';
@@ -19,23 +20,12 @@ class AppShell extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
+        final alertCount = controller.actionableAlertCount;
         final pages = <Widget>[
           HomeScreen(controller: controller),
           const DecodeScreen(),
           TrackScreen(controller: controller),
-          MilestonePlaceholderView(
-            title: 'Alerts',
-            milestoneTag: 'Coming in Milestone 4',
-            icon: Icons.health_and_safety_outlined,
-            description:
-                'Automatic wellness flags compare recent days against your cat’s normal baseline to highlight potential illness early.',
-            highlights: const <String>[
-              'Baseline vs recent comparisons for play, eating, and litter',
-              'Urgent symptom callouts (straining, blood, skipped meals)',
-              'Acknowledgeable cards paired with vet-visit guidance',
-            ],
-            onBackToHome: () => controller.setSelectedTab(0),
-          ),
+          AlertsScreen(controller: controller),
           MilestonePlaceholderView(
             title: 'Play',
             milestoneTag: 'Coming in Milestone 5',
@@ -76,8 +66,16 @@ class AppShell extends StatelessWidget {
                 label: 'Track',
               ),
               NavigationDestination(
-                icon: Icon(Icons.health_and_safety_outlined),
-                selectedIcon: Icon(Icons.health_and_safety_rounded),
+                icon: Badge.count(
+                  count: alertCount,
+                  isLabelVisible: alertCount > 0,
+                  child: const Icon(Icons.health_and_safety_outlined),
+                ),
+                selectedIcon: Badge.count(
+                  count: alertCount,
+                  isLabelVisible: alertCount > 0,
+                  child: const Icon(Icons.health_and_safety_rounded),
+                ),
                 label: 'Alerts',
               ),
               NavigationDestination(

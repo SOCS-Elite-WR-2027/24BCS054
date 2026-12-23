@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
+import '../models/wellness_alert.dart';
 import '../state/catchat_controller.dart';
 import '../widgets/summary_metric_card.dart';
 import 'settings_screen.dart';
@@ -33,6 +34,23 @@ class HomeScreen extends StatelessWidget {
     final litterProgress = profile.targetLitterVisitsPerDay == 0
         ? 0.0
         : todayLitter / profile.targetLitterVisitsPerDay;
+    final topAlert = controller.topActionableAlert;
+    final actionableCount = controller.actionableAlertCount;
+    final Color alertColor = topAlert == null
+        ? status.normal
+        : (topAlert.severity == AlertSeverity.urgent
+            ? status.urgent
+            : status.watch);
+    final Color alertBg = topAlert == null
+        ? status.normalContainer
+        : (topAlert.severity == AlertSeverity.urgent
+            ? status.urgentContainer
+            : status.watchContainer);
+    final IconData alertIcon = topAlert == null
+        ? Icons.verified_user_outlined
+        : (topAlert.severity == AlertSeverity.urgent
+            ? Icons.local_hospital_outlined
+            : Icons.visibility_outlined);
 
     return Scaffold(
       appBar: AppBar(
@@ -179,7 +197,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 18),
             // Wellness status banner (links to Alerts tab)
             Card(
-              color: status.normalContainer,
+              color: alertBg,
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
                 onTap: () => controller.setSelectedTab(3),
@@ -188,8 +206,8 @@ class HomeScreen extends StatelessWidget {
                   child: Row(
                     children: <Widget>[
                       Icon(
-                        Icons.verified_user_outlined,
-                        color: status.normal,
+                        alertIcon,
+                        color: alertColor,
                         size: 26,
                       ),
                       const SizedBox(width: 12),
@@ -198,15 +216,21 @@ class HomeScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'No wellness flags yet',
+                              topAlert == null
+                                  ? 'Patterns look steady'
+                                  : topAlert.title,
                               style: theme.textTheme.titleSmall?.copyWith(
-                                color: status.normal,
+                                color: alertColor,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Automated early illness flags unlock in Milestone 4. ${controller.logs.length} ${controller.logs.length == 1 ? 'log' : 'logs'} recorded so far.',
+                              topAlert == null
+                                  ? 'Tap to view wellness notes. ${controller.logs.length} ${controller.logs.length == 1 ? 'log' : 'logs'} recorded so far.'
+                                  : (actionableCount > 1
+                                      ? '$actionableCount active notes — tap for calm next steps and vet guidance.'
+                                      : 'Tap for baseline details and calm next steps.'),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.onSurface,
                               ),
@@ -216,7 +240,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       Icon(
                         Icons.chevron_right_rounded,
-                        color: status.normal,
+                        color: alertColor,
                       ),
                     ],
                   ),
