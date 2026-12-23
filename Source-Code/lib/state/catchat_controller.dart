@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
 
+import '../core/utils/date_utils.dart';
+import '../models/care_log_entry.dart';
 import '../models/cat_profile.dart';
 import '../services/local_storage_service.dart';
 
-/// Root application state for CatChat (Milestone 1).
+/// Root application state for CatChat.
 class CatChatController extends ChangeNotifier {
   CatChatController(this._storage)
       : _profile = _storage.loadProfile(),
-        _themeMode = _storage.loadThemeMode();
+        _themeMode = _storage.loadThemeMode(),
+        _logs = _storage.loadLogs();
 
   final LocalStorageService _storage;
 
   CatProfile _profile;
   ThemeMode _themeMode;
+  List<CareLogEntry> _logs;
   int _selectedTabIndex = 0;
 
   CatProfile get profile => _profile;
   ThemeMode get themeMode => _themeMode;
+  List<CareLogEntry> get logs => List<CareLogEntry>.unmodifiable(_logs);
   int get selectedTabIndex => _selectedTabIndex;
 
   bool get isOnboardingComplete => _profile.onboardingCompleted;
@@ -75,5 +80,81 @@ class CatChatController extends ChangeNotifier {
     _selectedTabIndex = 0;
     await _storage.saveProfile(_profile);
     notifyListeners();
+  }
+
+  // --- Daily tracker helpers ---
+
+  List<CareLogEntry> logsForDay(DateTime day, {CareLogType? type}) {
+    return _logs.where((entry) {
+      final matchesDay = AppDateUtils.isSameDay(entry.timestamp, day);
+      final matchesType = type == null || entry.type == type;
+      return matchesDay && matchesType;
+    }).toList();
+  }
+
+  int playMinutesForDay(DateTime day) {
+    return logsForDay(day, type: CareLogType.play).fold<int>(
+      0,
+      (sum, entry) => sum + (entry.durationMinutes ?? 0),
+    );
+  }
+
+  int mealsCountForDay(DateTime day) =>
+      logsForDay(day, type: CareLogType.feeding).length;
+
+  int litterVisitsForDay(DateTime day) =>
+      logsForDay(day, type: CareLogType.litter).length;
+
+  int get todayPlayMinutes => playMinutesForDay(DateTime.now());
+  int get todayMealsCount => mealsCountForDay(DateTime.now());
+  int get todayLitterVisitsCount => litterVisitsForDay(DateTime.now());
+
+  List<int> dailyTotalsForLastDays(
+    CareLogType type, {
+    int days = 7,
+    DateTime? endDate,
+  }) {
+    final dayList = AppDateUtils.lastNDays(days, endDate: endDate);
+    return dayList.map((day) {
+      return switch (type) {
+        CareLogType.play => playMinutesForDay(day),
+        CareLogType.feeding => mealsCountForDay(day),
+        CareLogType.litter => litterVisitsForDay(day),
+      };
+    }).toList();
+  }
+
+  Future<void> addLog(CareLogEntry entry) async {
+    _logs = <CareLogEntry>[entry, ..._logs]
+      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    await _storage.saveLogs(_logs);
+    notifyListeners();
+  }
+
+  Future<void> updateLog(CareLogEntry updated) async {
+    _logs = _logs
+        .map((entry) => entry.id == updated.id ? updated : entry)
+        .toList()
+      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    await _storage.saveLogs(_logs);
+    notifyListeners();
+  }
+
+  Future<CareLogEntry?> deleteLog(String id) async {
+    final index = _logs.indexWhere((entry) => entry.id == id);
+    if (index == -1) return null;
+    final removed = _logs[index];
+    _logs = <CareLogEntry>[
+      ..._logs.sublist(0, index),
+      ..._logs.sublist(index + 1),
+    ];
+    await _storage.saveLogs(_logs);
+    notifyListeners();
+    return removed;
+  }
+
+  Future<void> restoreLog(CareLogEntry entry) async {
+    if (_logs.any((item) => item.id == entry.id)) return;
+    await addLog(entry);
   }
 }

@@ -21,6 +21,18 @@ class HomeScreen extends StatelessWidget {
     final status = context.statusColors;
     final profile = controller.profile;
     final catName = controller.catDisplayName;
+    final todayPlay = controller.todayPlayMinutes;
+    final todayMeals = controller.todayMealsCount;
+    final todayLitter = controller.todayLitterVisitsCount;
+    final playProgress = profile.targetPlayMinutesPerDay == 0
+        ? 0.0
+        : todayPlay / profile.targetPlayMinutesPerDay;
+    final mealsProgress = profile.targetMealsPerDay == 0
+        ? 0.0
+        : todayMeals / profile.targetMealsPerDay;
+    final litterProgress = profile.targetLitterVisitsPerDay == 0
+        ? 0.0
+        : todayLitter / profile.targetLitterVisitsPerDay;
 
     return Scaffold(
       appBar: AppBar(
@@ -126,9 +138,9 @@ class HomeScreen extends StatelessWidget {
                 Expanded(
                   child: SummaryMetricCard(
                     label: 'Play',
-                    valueText: '0 min',
+                    valueText: '$todayPlay min',
                     targetText: 'Goal ${profile.targetPlayMinutesPerDay} min',
-                    progress: 0,
+                    progress: playProgress,
                     icon: Icons.sports_tennis_rounded,
                     iconColor: status.accent,
                     iconBackground: status.accentContainer,
@@ -139,9 +151,9 @@ class HomeScreen extends StatelessWidget {
                 Expanded(
                   child: SummaryMetricCard(
                     label: 'Feeding',
-                    valueText: '0',
+                    valueText: '$todayMeals',
                     targetText: 'Goal ${profile.targetMealsPerDay} meals',
-                    progress: 0,
+                    progress: mealsProgress,
                     icon: Icons.restaurant_rounded,
                     iconColor: status.normal,
                     iconBackground: status.normalContainer,
@@ -152,9 +164,9 @@ class HomeScreen extends StatelessWidget {
                 Expanded(
                   child: SummaryMetricCard(
                     label: 'Litter',
-                    valueText: '0',
+                    valueText: '$todayLitter',
                     targetText: 'Goal ${profile.targetLitterVisitsPerDay} visits',
-                    progress: 0,
+                    progress: litterProgress,
                     icon: Icons.cleaning_services_rounded,
                     iconColor: colors.primary,
                     iconBackground: colors.primaryContainer,
@@ -194,7 +206,7 @@ class HomeScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Daily tracking starts in Milestone 3 and early illness flags unlock in Milestone 4.',
+                              'Automated early illness flags unlock in Milestone 4. ${controller.logs.length} ${controller.logs.length == 1 ? 'log' : 'logs'} recorded so far.',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.onSurface,
                               ),

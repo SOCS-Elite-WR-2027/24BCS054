@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../screens/decode_screen.dart';
 import '../screens/home_screen.dart';
+import '../screens/track_screen.dart';
 import '../state/catchat_controller.dart';
 import '../widgets/milestone_placeholder_view.dart';
 
@@ -21,19 +22,7 @@ class AppShell extends StatelessWidget {
         final pages = <Widget>[
           HomeScreen(controller: controller),
           const DecodeScreen(),
-          MilestonePlaceholderView(
-            title: 'Track',
-            milestoneTag: 'Coming in Milestone 3',
-            icon: Icons.calendar_today_rounded,
-            description:
-                'Log daily play sessions, feeding routines, and litter-box visits to spot patterns over time.',
-            highlights: const <String>[
-              'Quick add/edit/delete forms for play, meals, and litter',
-              'Live updates to Home wellness snapshot cards',
-              '7-day visual pattern chart for spotting shifts',
-            ],
-            onBackToHome: () => controller.setSelectedTab(0),
-          ),
+          TrackScreen(controller: controller),
           MilestonePlaceholderView(
             title: 'Alerts',
             milestoneTag: 'Coming in Milestone 4',

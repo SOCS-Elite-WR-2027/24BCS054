@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/app_constants.dart';
+import '../models/care_log_entry.dart';
 import '../models/cat_profile.dart';
 
 /// Offline-first JSON persistence backed by SharedPreferences.
@@ -56,6 +57,32 @@ class LocalStorageService {
       ThemeMode.system => 'system',
     };
     await _prefs.setString(AppConstants.themeModeKey, value);
+  }
+
+  List<CareLogEntry> loadLogs() {
+    final raw = _prefs.getString(AppConstants.logsKey);
+    if (raw == null || raw.isEmpty) {
+      return <CareLogEntry>[];
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List<dynamic>) {
+        final logs = decoded
+            .whereType<Map<String, dynamic>>()
+            .map(CareLogEntry.fromJson)
+            .toList();
+        logs.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+        return logs;
+      }
+    } catch (_) {
+      // Fall back to empty list if stored JSON is corrupted.
+    }
+    return <CareLogEntry>[];
+  }
+
+  Future<void> saveLogs(List<CareLogEntry> logs) async {
+    final payload = logs.map((entry) => entry.toJson()).toList();
+    await _prefs.setString(AppConstants.logsKey, jsonEncode(payload));
   }
 
   Future<void> clearAll() async {

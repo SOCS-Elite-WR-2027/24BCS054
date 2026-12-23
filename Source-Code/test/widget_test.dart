@@ -43,5 +43,11 @@ void main() {
     expect(find.text('Body Language'), findsOneWidget);
     expect(find.text('Meows'), findsOneWidget);
     expect(find.text('Litter Habits'), findsOneWidget);
+
+    // Switch to Track tab and verify Milestone 3 tracker loads.
+    await tester.tap(find.text('Track'));
+    await tester.pumpAndSettle();
+    expect(find.text('7-Day Pattern'), findsOneWidget);
+    expect(find.text('Daily Timeline'), findsOneWidget);
   });
 }
