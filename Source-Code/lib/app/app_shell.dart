@@ -37,18 +37,18 @@ class AppShell extends StatelessWidget {
           bottomNavigationBar: NavigationBar(
             selectedIndex: controller.selectedTabIndex,
             onDestinationSelected: controller.setSelectedTab,
-            destinations: const <NavigationDestination>[
-              NavigationDestination(
+            destinations: <NavigationDestination>[
+              const NavigationDestination(
                 icon: Icon(Icons.home_outlined),
                 selectedIcon: Icon(Icons.home_rounded),
                 label: 'Home',
               ),
-              NavigationDestination(
+              const NavigationDestination(
                 icon: Icon(Icons.hearing_outlined),
                 selectedIcon: Icon(Icons.hearing_rounded),
                 label: 'Decode',
               ),
-              NavigationDestination(
+              const NavigationDestination(
                 icon: Icon(Icons.calendar_today_outlined),
                 selectedIcon: Icon(Icons.calendar_today_rounded),
                 label: 'Track',
@@ -66,7 +66,7 @@ class AppShell extends StatelessWidget {
                 ),
                 label: 'Alerts',
               ),
-              NavigationDestination(
+              const NavigationDestination(
                 icon: Icon(Icons.toys_outlined),
                 selectedIcon: Icon(Icons.toys_rounded),
                 label: 'Play',
