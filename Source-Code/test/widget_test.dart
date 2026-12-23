@@ -1,0 +1,45 @@
+import 'package:catchat/app/catchat_app.dart';
+import 'package:catchat/services/local_storage_service.dart';
+import 'package:catchat/state/catchat_controller.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  testWidgets('Shows onboarding on first launch and transitions to Home',
+      (WidgetTester tester) async {
+    final storage = await LocalStorageService.create();
+    final controller = CatChatController(storage);
+
+    await tester.pumpWidget(CatChatApp(controller: controller));
+    expect(find.text('Set Up Your Cat'), findsOneWidget);
+
+    // Move to page 2 and complete onboarding.
+    final setupButton = find.text('Set Up Your Cat');
+    await tester.ensureVisible(setupButton);
+    await tester.tap(setupButton);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField), 'Miso');
+    final startButton = find.text('Start CatChat');
+    await tester.ensureVisible(startButton);
+    await tester.tap(startButton);
+    await tester.pumpAndSettle();
+
+    // Verify Home shell and 5-tab navigation bar render.
+    expect(find.text('Hello, Miso’s human!'), findsOneWidget);
+    expect(find.text('Decode'), findsOneWidget);
+    expect(find.text('Track'), findsOneWidget);
+    expect(find.text('Alerts'), findsOneWidget);
+    expect(find.text('Play'), findsOneWidget);
+
+    // Switch to Decode placeholder tab.
+    await tester.tap(find.text('Decode'));
+    await tester.pumpAndSettle();
+    expect(find.text('Coming in Milestone 2'), findsOneWidget);
+  });
+}

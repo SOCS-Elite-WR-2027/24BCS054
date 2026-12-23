@@ -1,0 +1,68 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/constants/app_constants.dart';
+import '../models/cat_profile.dart';
+
+/// Offline-first JSON persistence backed by SharedPreferences.
+class LocalStorageService {
+  LocalStorageService(this._prefs);
+
+  final SharedPreferences _prefs;
+
+  static Future<LocalStorageService> create() async {
+    final prefs = await SharedPreferences.getInstance();
+    return LocalStorageService(prefs);
+  }
+
+  CatProfile loadProfile() {
+    final raw = _prefs.getString(AppConstants.profileKey);
+    if (raw == null || raw.isEmpty) {
+      return CatProfile.initial();
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return CatProfile.fromJson(decoded);
+      }
+    } catch (_) {
+      // Fall back to default profile if stored JSON is corrupted.
+    }
+    return CatProfile.initial();
+  }
+
+  Future<void> saveProfile(CatProfile profile) async {
+    await _prefs.setString(
+      AppConstants.profileKey,
+      jsonEncode(profile.toJson()),
+    );
+  }
+
+  ThemeMode loadThemeMode() {
+    final raw = _prefs.getString(AppConstants.themeModeKey);
+    return switch (raw) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+  }
+
+  Future<void> saveThemeMode(ThemeMode mode) async {
+    final value = switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    };
+    await _prefs.setString(AppConstants.themeModeKey, value);
+  }
+
+  Future<void> clearAll() async {
+    await _prefs.remove(AppConstants.profileKey);
+    await _prefs.remove(AppConstants.themeModeKey);
+    await _prefs.remove(AppConstants.logsKey);
+    await _prefs.remove(AppConstants.alertsAckKey);
+    await _prefs.remove(AppConstants.enrichmentStateKey);
+  }
+}
