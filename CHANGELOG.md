@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a700aa2] - 2026-12-23 20:55:19 IST
+
+- **Progression**: `b1ace5d` --> `5401bb0` --> `a700aa2`
+- **Old Commit Hash**: `b1ace5d` (changelog commit: `5401bb0`)
+- **New Commit Hash**: `a700aa2`
+- **Timestamp (IST)**: `2026-12-23 20:55:19 IST`
+- **Commit Message**: `feat(m1): add CatChat app shell, theme, navigation, onboarding and home`
+
+### Progression Summary
+Added the Milestone 1 CatChat Flutter app shell inside Source-Code/ (16 files, including pubspec.yaml, analysis_options.yaml, lib/, and test/).
+Implemented Material 3 light/dark themes, 5-tab NavigationBar shell (Home, Decode, Track, Alerts, Play), and SharedPreferences-backed CatProfile state.
+Built the 2-page OnboardingScreen, SettingsScreen (theme toggle + profile editor), HomeScreen dashboard, and widget smoke test.
+Screenshot not captured and flutter analyze/test not run because Flutter is not installed on this machine yet.
+
+### Keylogger Report
+Checked the newest log setup/keylogger/Windows/logs/2026-12-23__20-01-35.log (950 bytes, last updated at 20:10:37 IST).
+It still contains only earlier Edge browsing and File Explorer moves from before Milestone 1 began.
+No new log file or appended entries were recorded during Milestone 1 implementation.
+The keylogger does not appear to be running right now; start setup/keylogger/Windows/run.ps1 if session logging is needed.
+
+---
+
 ## [b1ace5d] - 2026-12-23 20:47:53 IST
 
 - **Progression**: `3776ca9` --> `b1ace5d`
