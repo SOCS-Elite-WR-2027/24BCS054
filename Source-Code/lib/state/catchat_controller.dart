@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/utils/date_utils.dart';
+import '../data/enrichment_seed.dart';
 import '../models/care_log_entry.dart';
 import '../models/cat_profile.dart';
+import '../models/enrichment_idea.dart';
 import '../models/wellness_alert.dart';
 import '../services/anomaly_detector_service.dart';
 import '../services/local_storage_service.dart';
@@ -13,7 +15,8 @@ class CatChatController extends ChangeNotifier {
       : _profile = _storage.loadProfile(),
         _themeMode = _storage.loadThemeMode(),
         _logs = _storage.loadLogs(),
-        _acknowledgedAlertIds = _storage.loadAcknowledgedAlertIds();
+        _acknowledgedAlertIds = _storage.loadAcknowledgedAlertIds(),
+        _enrichmentStates = _storage.loadEnrichmentStates();
 
   final LocalStorageService _storage;
 
@@ -21,6 +24,7 @@ class CatChatController extends ChangeNotifier {
   ThemeMode _themeMode;
   List<CareLogEntry> _logs;
   Set<String> _acknowledgedAlertIds;
+  Map<String, EnrichmentIdeaState> _enrichmentStates;
   int _selectedTabIndex = 0;
 
   CatProfile get profile => _profile;
@@ -190,6 +194,49 @@ class CatChatController extends ChangeNotifier {
     }
     _acknowledgedAlertIds = next;
     await _storage.saveAcknowledgedAlertIds(_acknowledgedAlertIds);
+    notifyListeners();
+  }
+
+  // --- DIY enrichment tracking ---
+
+  EnrichmentIdeaState enrichmentStateFor(String ideaId) =>
+      _enrichmentStates[ideaId] ?? const EnrichmentIdeaState();
+
+  bool isIdeaFavorite(String ideaId) => enrichmentStateFor(ideaId).isFavorite;
+
+  int ideaTimesCompleted(String ideaId) =>
+      enrichmentStateFor(ideaId).timesCompleted;
+
+  int get favoriteIdeaCount =>
+      _enrichmentStates.values.where((state) => state.isFavorite).length;
+
+  int get totalEnrichmentCompleted => _enrichmentStates.values
+      .fold<int>(0, (sum, state) => sum + state.timesCompleted);
+
+  EnrichmentIdea get featuredEnrichmentIdea {
+    return enrichmentSeed.firstWhere(
+      (idea) => ideaTimesCompleted(idea.id) == 0,
+      orElse: () => enrichmentSeed.first,
+    );
+  }
+
+  Future<void> toggleIdeaFavorite(String ideaId) async {
+    final current = enrichmentStateFor(ideaId);
+    _enrichmentStates = <String, EnrichmentIdeaState>{
+      ..._enrichmentStates,
+      ideaId: current.copyWith(isFavorite: !current.isFavorite),
+    };
+    await _storage.saveEnrichmentStates(_enrichmentStates);
+    notifyListeners();
+  }
+
+  Future<void> markIdeaTried(String ideaId) async {
+    final current = enrichmentStateFor(ideaId);
+    _enrichmentStates = <String, EnrichmentIdeaState>{
+      ..._enrichmentStates,
+      ideaId: current.copyWith(timesCompleted: current.timesCompleted + 1),
+    };
+    await _storage.saveEnrichmentStates(_enrichmentStates);
     notifyListeners();
   }
 }

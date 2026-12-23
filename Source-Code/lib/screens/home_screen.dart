@@ -278,9 +278,10 @@ class HomeScreen extends StatelessWidget {
               icon: Icons.toys_outlined,
               iconColor: status.accent,
               iconBg: status.accentContainer,
-              title: 'Featured DIY Idea: Cardboard Treat Maze',
+              title:
+                  'Featured DIY Idea: ${controller.featuredEnrichmentIdea.title}',
               subtitle:
-                  'Recycle a shoebox and paper rolls into a 10-minute puzzle feeder.',
+                  '${controller.featuredEnrichmentIdea.category.label} • ${controller.featuredEnrichmentIdea.durationMinutes} min — ${controller.featuredEnrichmentIdea.summary}',
               onTap: () => controller.setSelectedTab(4),
             ),
 

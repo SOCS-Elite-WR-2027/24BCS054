@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants/app_constants.dart';
 import '../models/care_log_entry.dart';
 import '../models/cat_profile.dart';
+import '../models/enrichment_idea.dart';
 
 /// Offline-first JSON persistence backed by SharedPreferences.
 class LocalStorageService {
@@ -103,6 +104,39 @@ class LocalStorageService {
     await _prefs.setString(
       AppConstants.alertsAckKey,
       jsonEncode(ids.toList()),
+    );
+  }
+
+  Map<String, EnrichmentIdeaState> loadEnrichmentStates() {
+    final raw = _prefs.getString(AppConstants.enrichmentStateKey);
+    if (raw == null || raw.isEmpty) return <String, EnrichmentIdeaState>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        final result = <String, EnrichmentIdeaState>{};
+        decoded.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            result[key] = EnrichmentIdeaState.fromJson(value);
+          }
+        });
+        return result;
+      }
+    } catch (_) {
+      // Fall back to empty state map if stored JSON is corrupted.
+    }
+    return <String, EnrichmentIdeaState>{};
+  }
+
+  Future<void> saveEnrichmentStates(
+    Map<String, EnrichmentIdeaState> states,
+  ) async {
+    final payload = <String, dynamic>{};
+    states.forEach((key, value) {
+      payload[key] = value.toJson();
+    });
+    await _prefs.setString(
+      AppConstants.enrichmentStateKey,
+      jsonEncode(payload),
     );
   }
 

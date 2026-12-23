@@ -54,5 +54,10 @@ void main() {
     await tester.tap(find.text('Alerts'));
     await tester.pumpAndSettle();
     expect(find.text('Wellness Alerts'), findsOneWidget);
+
+    // Switch to Play tab and verify Milestone 5 screen loads.
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
+    expect(find.text('DIY Play & Enrichment'), findsOneWidget);
   });
 }

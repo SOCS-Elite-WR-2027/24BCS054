@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../screens/alerts_screen.dart';
 import '../screens/decode_screen.dart';
+import '../screens/enrichment_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/track_screen.dart';
 import '../state/catchat_controller.dart';
-import '../widgets/milestone_placeholder_view.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({
@@ -26,19 +26,7 @@ class AppShell extends StatelessWidget {
           const DecodeScreen(),
           TrackScreen(controller: controller),
           AlertsScreen(controller: controller),
-          MilestonePlaceholderView(
-            title: 'Play',
-            milestoneTag: 'Coming in Milestone 5',
-            icon: Icons.toys_outlined,
-            description:
-                'Browse indoor enrichment ideas and safe DIY toys using simple household items.',
-            highlights: const <String>[
-              'DIY wand toys, cardboard puzzles, and sensory games',
-              'Filter by difficulty, time, and materials at home',
-              'Favorites list and “Mark Tried” enrichment tracker',
-            ],
-            onBackToHome: () => controller.setSelectedTab(0),
-          ),
+          EnrichmentScreen(controller: controller),
         ];
 
         return Scaffold(
