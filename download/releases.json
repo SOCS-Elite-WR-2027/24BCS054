@@ -1,0 +1,29 @@
+﻿{
+    "appName":  "CatChat",
+    "latest":  {
+                   "version":  "1.0.0",
+                   "buildNumber":  1,
+                   "packageId":  "com.example.catchat",
+                   "releaseDate":  "2026-12-24",
+                   "fileName":  "catchat-1.0.0.apk",
+                   "apkUrl":  "../apk/catchat-1.0.0.apk",
+                   "sizeBytes":  54202456,
+                   "sizeLabel":  "51.69 MiB",
+                   "sha256":  "59616900004A31B4C0D892A29BD8DE6E41AF2F45BE5EE823EFE53CCFF594D27A",
+                   "notes":  "Android release with INTERNET/ACCESS_NETWORK_STATE permissions, HTTPS-only default, API \u0026 Integrations config/status screen, offline Decode guides, Daily Tracker, Wellness Alerts, and DIY Enrichment."
+               },
+    "releases":  [
+                     {
+                         "version":  "1.0.0",
+                         "buildNumber":  1,
+                         "packageId":  "com.example.catchat",
+                         "releaseDate":  "2026-12-24",
+                         "fileName":  "catchat-1.0.0.apk",
+                         "apkUrl":  "../apk/catchat-1.0.0.apk",
+                         "sizeBytes":  54202456,
+                         "sizeLabel":  "51.69 MiB",
+                         "sha256":  "59616900004A31B4C0D892A29BD8DE6E41AF2F45BE5EE823EFE53CCFF594D27A",
+                         "notes":  "Android release with INTERNET/ACCESS_NETWORK_STATE permissions, HTTPS-only default, API \u0026 Integrations config/status screen, offline Decode guides, Daily Tracker, Wellness Alerts, and DIY Enrichment."
+                     }
+                 ]
+}

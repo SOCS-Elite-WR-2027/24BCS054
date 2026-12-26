@@ -62,8 +62,19 @@ void main() {
     await tester.tap(find.text('Chirp or Trill ("Mrrp!")'));
     await tester.pumpAndSettle();
     expect(find.text('What It Means'), findsOneWidget);
+    final gotItButton = find.text('Got it');
+    await tester.scrollUntilVisible(
+      find.text('What To Do'),
+      150,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('What To Do'), findsOneWidget);
-    await tester.tap(find.text('Got it'));
+    await tester.scrollUntilVisible(
+      gotItButton,
+      150,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(gotItButton);
     await tester.pumpAndSettle();
 
     // Clear search and switch to Litter Habits tab.

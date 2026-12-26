@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CatChat — Download for Android</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png" />
+  <style>
+    :root {
+      --bg-deep: #0e1124;
+      --bg-plum: #1d163b;
+      --teal: #2dd4bf;
+      --teal-dark: #0f766e;
+      --purple: #a78bfa;
+      --card: #ffffff;
+      --text-dark: #16192c;
+      --text-muted: #5a617a;
+      --border: #e6e8f2;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --ok-bg: #d1fae5;
+      --ok-text: #065f46;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(167, 139, 250, 0.24), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(45, 212, 191, 0.22), transparent 34%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-plum) 55%, #0c1826 100%);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .paw-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      z-index: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='%23ffffff'%3E%3Cellipse cx='48' cy='58' rx='14' ry='11'/%3E%3Ccircle cx='32' cy='40' r='5.5'/%3E%3Ccircle cx='42' cy='31' r='5.5'/%3E%3Ccircle cx='54' cy='31' r='5.5'/%3E%3Ccircle cx='64' cy='40' r='5.5'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 130px 130px;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      color: var(--teal);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hero-card {
+      background: var(--card);
+      color: var(--text-dark);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .meta-row, .hero-actions {
+        justify-content: center;
+      }
+      .brand-center {
+        justify-content: center;
+      }
+    }
+
+    .brand-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .version-chip {
+      background: #ede9fe;
+      color: #5b21b6;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      color: #14162b;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 18px;
+      max-width: 560px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .meta-badge {
+      background: #f3f5fb;
+      border: 1px solid var(--border);
+      color: #29304d;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 26px;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0b191c;
+      background: linear-gradient(135deg, var(--teal) 0%, #5eead4 100%);
+      box-shadow: 0 12px 28px rgba(45, 212, 191, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-download:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 32px rgba(45, 212, 191, 0.45);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #1e293b;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .hero-art {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #ede9fe 0%, #ccfbf1 100%);
+      border-radius: 22px;
+      padding: 20px;
+      min-width: 190px;
+    }
+
+    .hero-art img {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: #ffffff;
+      padding: 8px;
+      box-shadow: 0 12px 26px rgba(20, 22, 43, 0.15);
+      margin-bottom: 10px;
+    }
+
+    .hero-art span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 16px;
+      background: #f3f5fb;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .progress-wrap.active { display: block; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #29304d;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #dde2f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple), var(--teal));
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+
+    .update-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .update-banner.show-update {
+      display: block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .update-banner.show-latest {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      color: var(--text-dark);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .feature-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .feature-dot {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: #ede9fe;
+      color: #5b21b6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .steps {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .steps li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--teal);
+      color: #0b191c;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-latest {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-left: 6px;
+    }
+
+    .note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="paw-bg" aria-hidden="true"></div>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../assets/logo.png" alt="CatChat Logo" />
+        <div>
+          <div class="brand-name">CatChat</div>
+          <div style="font-size: 0.78rem; color: #cbd5e1;">Cat Behaviour &amp; Wellness</div>
+        </div>
+      </div>
+      <span class="pill">Android APK Release</span>
+    </header>
+
+    <div id="updateBanner" class="update-banner" role="status"></div>
+
+    <section class="hero-card">
+      <div>
+        <div class="brand-center">
+          <span class="version-chip" id="versionChip">v1.0.0 (Build 1)</span>
+          <span style="font-size: 0.82rem; color: var(--teal-dark); font-weight: 700;">Android 5.0+</span>
+        </div>
+        <h1>Understand every purr, meow &amp; habit.</h1>
+        <p class="hero-desc">
+          A friendly, offline-first cat behaviour and wellness guide that decodes body language, meows, and litter habits, tracks daily routines, flags unusual pattern shifts early, and shares safe DIY enrichment ideas for indoor cats.
+        </p>
+
+        <div class="meta-row">
+          <span class="meta-badge" id="metaSize">Size: 51.69 MiB</span>
+          <span class="meta-badge" id="metaDate">Released: Dec 24, 2026</span>
+          <span class="meta-badge" id="metaPackage">com.example.catchat</span>
+        </div>
+
+        <div class="hero-actions">
+          <a
+            id="downloadBtn"
+            class="btn-download"
+            href="../apk/catchat-1.0.0.apk"
+            download="catchat-1.0.0.apk"
+          >
+            <span>⬇</span>
+            <span>Download APK</span>
+          </a>
+          <a class="btn-secondary" href="#install-steps">How to Install</a>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap" aria-live="polite">
+          <div class="progress-label">
+            <span id="progressText">Preparing download...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <img src="../assets/logo.png" alt="CatChat App Icon" />
+        <span>Verified Release Build</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>🐾 Key Features</h2>
+        <ul class="feature-list">
+          <li><span class="feature-dot">1</span><span><strong>Decode Guides:</strong> Offline reference for body language (12 cues), meow decoder (10 sounds), and litter habits (10 patterns) with vet flags.</span></li>
+          <li><span class="feature-dot">2</span><span><strong>Daily Pattern Tracker:</strong> Log play minutes, meals, appetite, and litter-box visits with a 7-day trend chart.</span></li>
+          <li><span class="feature-dot">3</span><span><strong>Early Wellness Alerts:</strong> Calmly flags unusual drops, missed meals, or urgent litter symptoms against your cat’s baseline.</span></li>
+          <li><span class="feature-dot">4</span><span><strong>DIY Indoor Enrichment:</strong> 12 low-cost homemade toys &amp; puzzles with materials, steps, and safety tips.</span></li>
+          <li><span class="feature-dot">5</span><span><strong>API &amp; Security Ready:</strong> Built-in API &amp; Integrations status screen with zero secrets bundled in the APK.</span></li>
+        </ul>
+      </article>
+
+      <article class="card" id="install-steps">
+        <h2>📲 Installation Instructions</h2>
+        <ol class="steps">
+          <li><span class="step-num">1</span><span>Tap <strong>Download APK</strong> above on your Android phone to save <code>catchat-1.0.0.apk</code>.</span></li>
+          <li><span class="step-num">2</span><span>Open your browser’s <strong>Downloads</strong> notification or Files app and tap the APK file.</span></li>
+          <li><span class="step-num">3</span><span>If Android prompts for permission, enable <strong>Install unknown apps</strong> for your browser or Files app.</span></li>
+          <li><span class="step-num">4</span><span>Tap <strong>Install</strong>, wait a few seconds, then open <strong>CatChat</strong> and complete the quick 2-step cat setup.</span></li>
+        </ol>
+        <p style="margin-top: 12px; font-size: 0.82rem; color: var(--text-muted);">
+          <strong>Update check tip:</strong> Append <code>?installed=1.0.0</code> to this page URL to check whether a newer release is available.
+        </p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>🗂 Release History</h2>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Release Date</th>
+              <th>Size</th>
+              <th>Notes</th>
+              <th>Download</th>
+            </tr>
+          </thead>
+          <tbody id="releaseRows">
+            <tr>
+              <td><strong>1.0.0</strong> (1)<span class="badge-latest">Latest</span></td>
+              <td>2026-12-24</td>
+              <td>51.69 MiB</td>
+              <td>Offline-first release with Android internet permission, API status screen, Decode guides, Tracker, Wellness Alerts, and DIY Enrichment.</td>
+              <td><a href="../apk/catchat-1.0.0.apk" download="catchat-1.0.0.apk" style="color:#0f766e;font-weight:700;">APK</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top: 12px; font-size: 0.8rem; color: var(--text-muted);" id="checksumLine"></div>
+    </section>
+
+    <p class="note">
+      <strong>Privacy &amp; Wellness Note:</strong> CatChat v1.0.0 runs offline-first — all cat profile and tracker data stays on your device unless you configure a production HTTPS backend at build time. CatChat is an informational wellness aid and not a substitute for veterinary care.
+    </p>
+
+    <footer>
+      CatChat Android Distribution Page • Package <code>com.example.catchat</code>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const btn = document.getElementById("downloadBtn");
+      const progressWrap = document.getElementById("progressWrap");
+      const progressText = document.getElementById("progressText");
+      const progressPct = document.getElementById("progressPct");
+      const progressFill = document.getElementById("progressFill");
+      const updateBanner = document.getElementById("updateBanner");
+
+      function formatMiB(bytes) {
+        return (bytes / 1048576).toFixed(2) + " MiB";
+      }
+
+      function compareSemver(a, b) {
+        const pa = String(a).split(".").map((n) => parseInt(n, 10) || 0);
+        const pb = String(b).split(".").map((n) => parseInt(n, 10) || 0);
+        for (let i = 0; i < 3; i++) {
+          if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+          if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+        }
+        return 0;
+      }
+
+      function applyReleaseData(data) {
+        if (!data || !data.latest) return;
+        const latest = data.latest;
+        document.getElementById("versionChip").textContent =
+          "v" + latest.version + " (Build " + latest.buildNumber + ")";
+        document.getElementById("metaSize").textContent =
+          "Size: " + latest.sizeLabel;
+        document.getElementById("metaDate").textContent =
+          "Released: " + latest.releaseDate;
+        if (latest.packageId) {
+          document.getElementById("metaPackage").textContent = latest.packageId;
+        }
+        btn.href = latest.apkUrl;
+        btn.setAttribute("download", latest.fileName || ("catchat-" + latest.version + ".apk"));
+
+        if (latest.sha256) {
+          document.getElementById("checksumLine").innerHTML =
+            "<strong>SHA-256:</strong> <code>" + latest.sha256 + "</code>";
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const installed = params.get("installed");
+        if (installed) {
+          const cmp = compareSemver(latest.version, installed);
+          if (cmp > 0) {
+            updateBanner.className = "update-banner show-update";
+            updateBanner.textContent =
+              "Update available: v" + latest.version + " is newer than your installed v" + installed + ".";
+          } else {
+            updateBanner.className = "update-banner show-latest";
+            updateBanner.textContent =
+              "You're up to date on CatChat v" + latest.version + ".";
+          }
+        }
+
+        if (Array.isArray(data.releases) && data.releases.length > 0) {
+          const tbody = document.getElementById("releaseRows");
+          tbody.innerHTML = "";
+          data.releases.forEach((rel, idx) => {
+            const tr = document.createElement("tr");
+            const latestBadge = idx === 0 ? '<span class="badge-latest">Latest</span>' : "";
+            tr.innerHTML =
+              "<td><strong>" + rel.version + "</strong> (" + rel.buildNumber + ")" + latestBadge + "</td>" +
+              "<td>" + rel.releaseDate + "</td>" +
+              "<td>" + rel.sizeLabel + "</td>" +
+              "<td>" + rel.notes + "</td>" +
+              '<td><a href="' + rel.apkUrl + '" download="' + (rel.fileName || "catchat.apk") + '" style="color:#0f766e;font-weight:700;">APK</a></td>';
+            tbody.appendChild(tr);
+          });
+        }
+      }
+
+      fetch("./releases.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then(applyReleaseData)
+        .catch(() => {});
+
+      btn.addEventListener("click", async function (event) {
+        if (window.location.protocol === "file:") return;
+        event.preventDefault();
+        const url = btn.href;
+        const fileName = btn.getAttribute("download") || "catchat-1.0.0.apk";
+
+        progressWrap.classList.add("active");
+        progressText.textContent = "Starting download...";
+        progressPct.textContent = "0%";
+        progressFill.style.width = "0%";
+
+        try {
+          const response = await fetch(url);
+          if (!response.ok || !response.body) {
+            throw new Error("Streaming unavailable");
+          }
+          const total = parseInt(response.headers.get("content-length") || "0", 10);
+          const reader = response.body.getReader();
+          const chunks = [];
+          let received = 0;
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.length;
+            if (total > 0) {
+              const pct = Math.min(100, Math.round((received / total) * 100));
+              progressFill.style.width = pct + "%";
+              progressPct.textContent = pct + "%";
+              progressText.textContent =
+                "Downloading " + formatMiB(received) + " / " + formatMiB(total);
+            } else {
+              progressFill.style.width = "60%";
+              progressPct.textContent = "...";
+              progressText.textContent = "Downloading " + formatMiB(received);
+            }
+          }
+
+          const blob = new Blob(chunks, {
+            type: "application/vnd.android.package-archive",
+          });
+          const blobUrl = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = blobUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+          progressFill.style.width = "100%";
+          progressPct.textContent = "100%";
+          progressText.textContent = "Download complete! Tap the APK to install.";
+        } catch (err) {
+          progressText.textContent = "Switching to direct browser download...";
+          window.location.href = url;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

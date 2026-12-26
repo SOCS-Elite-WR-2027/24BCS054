@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
 import '../state/catchat_controller.dart';
+import 'api_config_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -276,6 +277,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                           const SizedBox(height: 14),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const ApiConfigScreen(),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.cloud_outlined),
+                            label: const Text('API & Integrations Status'),
+                          ),
+                          const SizedBox(height: 10),
                           OutlinedButton.icon(
                             onPressed: () => _confirmAndRun(
                               title: 'Load 10-day sample history?',

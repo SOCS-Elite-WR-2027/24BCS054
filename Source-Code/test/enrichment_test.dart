@@ -70,9 +70,12 @@ void main() {
     await tester.scrollUntilVisible(
       chaseChip,
       150,
-      scrollable: find.byWidgetPredicate(
-        (widget) =>
-            widget is Scrollable && widget.axisDirection == AxisDirection.right,
+      scrollable: find.descendant(
+        of: find.ancestor(
+          of: find.widgetWithText(FilterChip, 'All'),
+          matching: find.byType(ListView),
+        ),
+        matching: find.byType(Scrollable),
       ),
     );
     await tester.tap(chaseChip);
@@ -83,10 +86,21 @@ void main() {
     await tester.tap(find.text('Crumpled Paper Soccer'));
     await tester.pumpAndSettle();
     expect(find.text('Materials Needed'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Safety tip'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Safety tip'), findsOneWidget);
 
     final markTried = find.text('Mark Tried');
+    await tester.scrollUntilVisible(
+      markTried,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.ensureVisible(markTried);
+    await tester.pumpAndSettle();
     await tester.tap(markTried);
     await tester.pumpAndSettle();
     expect(controller.ideaTimesCompleted('diy_paper_soccer'), 1);

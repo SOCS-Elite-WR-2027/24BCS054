@@ -31,11 +31,12 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Home shell and 5-tab navigation bar render.
+    final navBar = find.byType(NavigationBar);
     expect(find.text('Hello, Miso’s human!'), findsOneWidget);
-    expect(find.text('Decode'), findsOneWidget);
-    expect(find.text('Track'), findsOneWidget);
-    expect(find.text('Alerts'), findsOneWidget);
-    expect(find.text('Play'), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Decode')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Track')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Alerts')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Play')), findsOneWidget);
 
     // Switch to Decode tab and verify Milestone 2 guide loads.
     await tester.tap(find.text('Decode'));
@@ -56,7 +57,7 @@ void main() {
     expect(find.text('Wellness Alerts'), findsOneWidget);
 
     // Switch to Play tab and verify Milestone 5 screen loads.
-    await tester.tap(find.text('Play'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Play')));
     await tester.pumpAndSettle();
     expect(find.text('DIY Play & Enrichment'), findsOneWidget);
 
