@@ -6,10 +6,10 @@ Generated release binaries are copied here locally after a build and are **not c
 
 | Artifact | Path | Exact Size | Notes |
 |---|---|---|---|
-| **Android APK** | `apk/budgetflow-1.0.0.apk` | `53,109,951 bytes` (50.6 MB) | Direct install / sideloading (updated logo & adaptive icons) |
-| **Android App Bundle** | `apk/budgetflow-1.0.0.aab` | `52,718,381 bytes` (50.3 MB) | Play Store upload format (updated logo & adaptive icons) |
+| **Android APK** | `apk/budgetflow-1.0.0.apk` | `53,109,943 bytes` (50.6 MB) | App label: **BudgetFlow**, ID: `com.example.budgetflow` |
+| **Android App Bundle** | `apk/budgetflow-1.0.0.aab` | `52,719,095 bytes` (50.3 MB) | App label: **BudgetFlow**, ID: `com.example.budgetflow` |
 
-*Rebuilt on 2026-12-29 with Flutter `3.50.4` / Dart `3.14.4` and the updated BudgetFlow logo/launcher icons (`flutter analyze`: 0 issues, `flutter test`: 20/20 passed).*
+*Rebuilt on 2026-12-29 after renaming Android label/applicationId to BudgetFlow (`com.example.budgetflow`) and regenerating Android & Web launcher icons.*
 
 ## Rebuild Commands
 
