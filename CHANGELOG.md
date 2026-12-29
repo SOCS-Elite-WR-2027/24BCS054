@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2e48237] - 2026-12-29 16:39:18 IST
+
+- **Progression**: `76bc6df` --> `c05520a` --> `2e48237`
+- **Old Commit Hash**: `76bc6df` (changelog commit: `c05520a`)
+- **New Commit Hash**: `2e48237`
+- **Timestamp (IST)**: `2026-12-29 16:39:18 IST`
+- **Commit Message**: `feat(ui): add grouped transaction history on Track screen`
+
+### Progression Summary
+Built TrackScreen with Spent vs Received summary bar, net pill, and green/red ratio indicator.
+Grouped offline transactions into Today, Yesterday, and Earlier with group counts, net totals, category badges, and Split Bill link.
+Verified flutter analyze passes with 0 issues and widget tests pass (2/2).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this Track-screen commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [76bc6df] - 2026-12-29 16:33:45 IST
 
 - **Progression**: `eaebbe9` --> `e269028` --> `76bc6df`
