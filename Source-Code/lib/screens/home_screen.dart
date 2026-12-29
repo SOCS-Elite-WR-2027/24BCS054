@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import '../utils/currency_utils.dart';
 import '../utils/date_utils.dart';
 import '../widgets/balance_card.dart';
+import '../widgets/empty_state.dart';
 
 /// Primary BudgetFlow dashboard showing balance, Daily Safe-to-Spend,
 /// quick actions, and recent student activity.
@@ -51,14 +52,17 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pagePadding,
-            AppSpacing.md,
-            AppSpacing.pagePadding,
-            AppSpacing.xxl,
-          ),
-          children: [
+        child: RefreshIndicator(
+          onRefresh: () => provider.loadFromStorage(),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pagePadding,
+              AppSpacing.md,
+              AppSpacing.pagePadding,
+              AppSpacing.xxl,
+            ),
+            children: [
             _DashboardHeader(
               dateLabel: dateLabel,
               isDark: theme.brightness == Brightness.dark,
@@ -139,12 +143,19 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             if (previewItems.isEmpty)
-              _EmptyActivityCard(
-                onLoadSample: () => provider.loadSampleData(now: now),
-                onAddFirst: () {
+              EmptyStateCard(
+                icon: Icons.receipt_long_outlined,
+                title: 'No entries yet',
+                message:
+                    'Add pocket money or daily spending offline — everything stays on your device.',
+                primaryLabel: 'Add First Entry',
+                primaryIcon: Icons.add_rounded,
+                onPrimary: () {
                   provider.setPendingEntryType(TransactionType.received);
                   onNavigateToAdd?.call();
                 },
+                secondaryLabel: 'Preview Demo Data',
+                onSecondary: () => provider.loadSampleData(now: now),
               )
             else
               Card(
@@ -161,6 +172,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
           ],
+        ),
         ),
       ),
     );
@@ -422,73 +434,6 @@ class _QuickActionTile extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyActivityCard extends StatelessWidget {
-  const _EmptyActivityCard({
-    required this.onLoadSample,
-    required this.onAddFirst,
-  });
-
-  final VoidCallback onLoadSample;
-  final VoidCallback onAddFirst;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.budgetColors;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: colors.cardMuted,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.receipt_long_outlined,
-                color: colors.mutedText,
-                size: 28,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'No entries yet',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Add pocket money or daily spending offline — everything stays on your device.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              alignment: WrapAlignment.center,
-              children: [
-                FilledButton.icon(
-                  onPressed: onAddFirst,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Add First Entry'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: onLoadSample,
-                  icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                  label: const Text('Preview Demo Data'),
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );

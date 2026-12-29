@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/smart_alert.dart';
 import '../providers/budget_provider.dart';
 import '../theme/theme.dart';
+import '../widgets/empty_state.dart';
 
 enum _AlertFilter { active, dismissed }
 
@@ -47,116 +48,165 @@ class _AlertsScreenState extends State<AlertsScreen> {
               onPressed: provider.restoreAllAlerts,
               child: const Text('Restore all'),
             ),
+          IconButton(
+            tooltip: theme.brightness == Brightness.dark
+                ? 'Switch to light mode'
+                : 'Switch to dark mode',
+            onPressed: () => provider.setThemeMode(
+              theme.brightness == Brightness.dark
+                  ? ThemeMode.light
+                  : ThemeMode.dark,
+            ),
+            icon: Icon(
+              theme.brightness == Brightness.dark
+                  ? Icons.light_mode_rounded
+                  : Icons.dark_mode_rounded,
+              size: 20,
+            ),
+          ),
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pagePadding,
-            AppSpacing.sm,
-            AppSpacing.pagePadding,
-            AppSpacing.xxl,
-          ),
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.sm + 2),
-                      decoration: BoxDecoration(
-                        color: activeAlerts.isEmpty
-                            ? colors.successContainer
-                            : colors.warningContainer,
-                        borderRadius: AppRadii.input,
+        child: RefreshIndicator(
+          onRefresh: () => provider.loadFromStorage(),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pagePadding,
+              AppSpacing.sm,
+              AppSpacing.pagePadding,
+              AppSpacing.xxl,
+            ),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                        decoration: BoxDecoration(
+                          color: activeAlerts.isEmpty
+                              ? colors.successContainer
+                              : colors.warningContainer,
+                          borderRadius: AppRadii.input,
+                        ),
+                        child: Icon(
+                          activeAlerts.isEmpty
+                              ? Icons.notifications_none_rounded
+                              : Icons.notifications_active_rounded,
+                          color: activeAlerts.isEmpty
+                              ? colors.success
+                              : colors.warning,
+                          size: 22,
+                        ),
                       ),
-                      child: Icon(
-                        activeAlerts.isEmpty
-                            ? Icons.notifications_none_rounded
-                            : Icons.notifications_active_rounded,
-                        color: activeAlerts.isEmpty
-                            ? colors.success
-                            : colors.warning,
-                        size: 22,
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              !provider.alertsEnabled
+                                  ? 'Smart alerts paused'
+                                  : activeAlerts.isEmpty
+                                      ? 'All caught up'
+                                      : '${activeAlerts.length} unread ${activeAlerts.length == 1 ? 'alert' : 'alerts'}',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            Text(
+                              'Computed offline from your balance, spending, IOUs & stashes.',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            !provider.alertsEnabled
-                                ? 'Smart alerts paused'
-                                : activeAlerts.isEmpty
-                                    ? 'All caught up'
-                                    : '${activeAlerts.length} unread ${activeAlerts.length == 1 ? 'alert' : 'alerts'}',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          Text(
-                            'Computed offline from your balance, spending, IOUs & stashes.',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
+                      Switch.adaptive(
+                        value: provider.alertsEnabled,
+                        onChanged: provider.setAlertsEnabled,
                       ),
-                    ),
-                    Switch.adaptive(
-                      value: provider.alertsEnabled,
-                      onChanged: provider.setAlertsEnabled,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                ChoiceChip(
-                  label: Text('Unread (${activeAlerts.length})'),
-                  selected: _filter == _AlertFilter.active,
-                  onSelected: (_) =>
-                      setState(() => _filter = _AlertFilter.active),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                ChoiceChip(
-                  label: Text('Dismissed (${dismissedAlerts.length})'),
-                  selected: _filter == _AlertFilter.dismissed,
-                  onSelected: (_) =>
-                      setState(() => _filter = _AlertFilter.dismissed),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (!provider.alertsEnabled)
-              const _EmptyAlertsCard(
-                icon: Icons.notifications_off_outlined,
-                title: 'Alerts are turned off',
-                message:
-                    'Toggle the switch above anytime to re-enable offline budget reminders.',
-              )
-            else if (visible.isEmpty)
-              _EmptyAlertsCard(
-                icon: _filter == _AlertFilter.active
-                    ? Icons.check_circle_outline_rounded
-                    : Icons.inbox_outlined,
-                title: _filter == _AlertFilter.active
-                    ? 'All clear — no smart alerts right now.'
-                    : 'No dismissed alerts.',
-                message: _filter == _AlertFilter.active
-                    ? 'Add spending entries, split bills, or savings stashes to receive smart insights.'
-                    : 'Alerts you mark as read appear here so you can restore them anytime.',
-              )
-            else
-              for (final alert in visible) ...[
-                _SmartAlertCard(
-                  alert: alert,
-                  onDismiss: () => provider.dismissAlert(alert.id),
-                  onRestore: () => provider.restoreAlert(alert.id),
-                ),
-                const SizedBox(height: AppSpacing.sm + 2),
-              ],
-          ],
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  ChoiceChip(
+                    label: Text('Unread (${activeAlerts.length})'),
+                    selected: _filter == _AlertFilter.active,
+                    onSelected: (_) =>
+                        setState(() => _filter = _AlertFilter.active),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  ChoiceChip(
+                    label: Text('Dismissed (${dismissedAlerts.length})'),
+                    selected: _filter == _AlertFilter.dismissed,
+                    onSelected: (_) =>
+                        setState(() => _filter = _AlertFilter.dismissed),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                child: !provider.alertsEnabled
+                    ? const EmptyStateCard(
+                        key: ValueKey<String>('alerts_paused'),
+                        icon: Icons.notifications_off_outlined,
+                        title: 'Alerts are turned off',
+                        message:
+                            'Toggle the switch above anytime to re-enable offline budget reminders.',
+                      )
+                    : visible.isEmpty
+                        ? EmptyStateCard(
+                            key: ValueKey<String>('alerts_empty_${_filter.name}'),
+                            icon: _filter == _AlertFilter.active
+                                ? Icons.check_circle_outline_rounded
+                                : Icons.inbox_outlined,
+                            iconColor: _filter == _AlertFilter.active
+                                ? colors.success
+                                : colors.mutedText,
+                            iconContainerColor: _filter == _AlertFilter.active
+                                ? colors.successContainer
+                                : colors.cardMuted,
+                            title: _filter == _AlertFilter.active
+                                ? 'All clear — no smart alerts right now.'
+                                : 'No dismissed alerts.',
+                            message: _filter == _AlertFilter.active
+                                ? 'Add spending entries, split bills, or savings stashes to receive smart insights.'
+                                : 'Alerts you mark as read appear here so you can restore them anytime.',
+                            secondaryLabel:
+                                _filter == _AlertFilter.active &&
+                                        provider.transactions.isEmpty
+                                    ? 'Load Demo Data'
+                                    : null,
+                            onSecondary:
+                                _filter == _AlertFilter.active &&
+                                        provider.transactions.isEmpty
+                                    ? () => provider.loadSampleData()
+                                    : null,
+                          )
+                        : Column(
+                            key: ValueKey<String>(
+                              'alerts_list_${_filter.name}_${visible.length}',
+                            ),
+                            children: [
+                              for (final alert in visible) ...[
+                                _SmartAlertCard(
+                                  alert: alert,
+                                  onDismiss: () =>
+                                      provider.dismissAlert(alert.id),
+                                  onRestore: () =>
+                                      provider.restoreAlert(alert.id),
+                                ),
+                                const SizedBox(height: AppSpacing.sm + 2),
+                              ],
+                            ],
+                          ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -267,53 +317,6 @@ class _SmartAlertCard extends StatelessWidget {
                     label: const Text('Mark read'),
                   ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyAlertsCard extends StatelessWidget {
-  const _EmptyAlertsCard({
-    required this.icon,
-    required this.title,
-    required this.message,
-  });
-
-  final IconData icon;
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.budgetColors;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: colors.cardMuted,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 30, color: colors.mutedText),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              title,
-              style: theme.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
             ),
           ],
         ),

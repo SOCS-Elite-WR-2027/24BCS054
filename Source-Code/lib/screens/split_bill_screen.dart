@@ -8,6 +8,7 @@ import '../utils/currency_utils.dart';
 import '../utils/date_utils.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_input.dart';
+import '../widgets/empty_state.dart';
 
 enum _SplitFilter { all, pending, settled }
 
@@ -268,34 +269,20 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             if (visibleSplits.isEmpty)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.group_outlined,
-                        size: 30,
-                        color: colors.mutedText,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        allSplits.isEmpty
-                            ? 'No split bills yet.'
-                            : 'No splits match this filter.',
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        allSplits.isEmpty
-                            ? 'Use the Equal Split Calculator below to log a shared bill and track IOUs.'
-                            : 'Switch filter chips to view other split bills.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
+              EmptyStateCard(
+                icon: Icons.group_outlined,
+                iconColor: colors.stashAccent,
+                iconContainerColor: colors.stashContainer,
+                title: allSplits.isEmpty
+                    ? 'No split bills yet.'
+                    : 'No splits match this filter.',
+                message: allSplits.isEmpty
+                    ? 'Use the Equal Split Calculator below to log a shared bill and track IOUs.'
+                    : 'Switch filter chips to view other split bills.',
+                secondaryLabel:
+                    allSplits.isEmpty ? 'Load Demo Data' : null,
+                onSecondary:
+                    allSplits.isEmpty ? () => provider.loadSampleData() : null,
               )
             else
               for (final bill in visibleSplits) ...[
@@ -303,8 +290,11 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
                 const SizedBox(height: AppSpacing.sm + 2),
               ],
             const SizedBox(height: AppSpacing.lg),
-            if (_showCalculator)
-              Card(
+            AnimatedSize(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              child: _showCalculator
+                  ? Card(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Column(
@@ -509,7 +499,9 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
                     ],
                   ),
                 ),
-              ),
+              )
+                  : const SizedBox.shrink(),
+            ),
           ],
         ),
       ),

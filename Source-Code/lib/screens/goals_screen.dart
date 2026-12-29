@@ -8,6 +8,7 @@ import '../utils/currency_utils.dart';
 import '../utils/date_utils.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_input.dart';
+import '../widgets/empty_state.dart';
 
 /// Flexible student Savings Stashes (Goals) screen displaying smooth animated
 /// progress bars, saved vs target amounts (₹), deposit/withdraw/edit/delete
@@ -52,48 +53,72 @@ class GoalsScreen extends StatelessWidget {
         label: const Text('New Stash'),
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pagePadding,
-            AppSpacing.sm,
-            AppSpacing.pagePadding,
-            96,
-          ),
-          children: [
-            _StashesSummaryCard(
-              totalSavedPaise: totalSavedPaise,
-              totalTargetPaise: totalTargetPaise,
-              stashCount: stashes.length,
-              completedCount: completedCount,
+        child: RefreshIndicator(
+          onRefresh: () => provider.loadFromStorage(),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pagePadding,
+              AppSpacing.sm,
+              AppSpacing.pagePadding,
+              96,
             ),
-            const SizedBox(height: AppSpacing.xl),
-            Row(
-              children: [
-                Text('Your Savings Stashes', style: theme.textTheme.titleMedium),
-                const Spacer(),
-                Text(
-                  '${stashes.length} ${stashes.length == 1 ? 'goal' : 'goals'}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.mutedText,
+            children: [
+              _StashesSummaryCard(
+                totalSavedPaise: totalSavedPaise,
+                totalTargetPaise: totalTargetPaise,
+                stashCount: stashes.length,
+                completedCount: completedCount,
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Row(
+                children: [
+                  Text('Your Savings Stashes', style: theme.textTheme.titleMedium),
+                  const Spacer(),
+                  Text(
+                    '${stashes.length} ${stashes.length == 1 ? 'goal' : 'goals'}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.mutedText,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            if (stashes.isEmpty)
-              _EmptyStashesCard(
-                onCreate: () => _openStashFormSheet(context),
-                onLoadSample: () => provider.loadSampleData(),
-              )
-            else
-              for (final stash in stashes) ...[
-                _StashGoalCard(
-                  stash: stash,
-                  onEdit: () => _openStashFormSheet(context, existing: stash),
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-          ],
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                child: stashes.isEmpty
+                    ? EmptyStateCard(
+                        key: const ValueKey<String>('goals_empty'),
+                        icon: Icons.savings_outlined,
+                        iconColor: colors.stashAccent,
+                        iconContainerColor: colors.stashContainer,
+                        title: 'No savings stashes yet.',
+                        message:
+                            'Set aside money for Exam Fees, Weekend Trip, or New Headphones — dip back in anytime.',
+                        primaryLabel: 'Create Stash',
+                        primaryIcon: Icons.add_rounded,
+                        onPrimary: () => _openStashFormSheet(context),
+                        secondaryLabel: 'Load Demo Data',
+                        onSecondary: () => provider.loadSampleData(),
+                      )
+                    : Column(
+                        key: ValueKey<String>('goals_list_${stashes.length}'),
+                        children: [
+                          for (final stash in stashes) ...[
+                            _StashGoalCard(
+                              stash: stash,
+                              onEdit: () => _openStashFormSheet(
+                                context,
+                                existing: stash,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
+                        ],
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -605,70 +630,6 @@ class _AdjustStashSheetState extends State<_AdjustStashSheet> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyStashesCard extends StatelessWidget {
-  const _EmptyStashesCard({
-    required this.onCreate,
-    required this.onLoadSample,
-  });
-
-  final VoidCallback onCreate;
-  final VoidCallback onLoadSample;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.budgetColors;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: colors.stashContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.savings_outlined,
-                color: colors.stashAccent,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text('No savings stashes yet.', style: theme.textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Set aside money for Exam Fees, Weekend Trip, or New Headphones — dip back in anytime.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              alignment: WrapAlignment.center,
-              children: [
-                FilledButton.icon(
-                  onPressed: onCreate,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Create Stash'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: onLoadSample,
-                  icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                  label: const Text('Load Demo Data'),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

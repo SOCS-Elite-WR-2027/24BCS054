@@ -7,6 +7,7 @@ import '../providers/budget_provider.dart';
 import '../theme/theme.dart';
 import '../utils/currency_utils.dart';
 import '../utils/date_utils.dart';
+import '../widgets/empty_state.dart';
 import 'add_entry_screen.dart';
 
 enum _TrackTypeFilter { all, spent, received }
@@ -143,14 +144,17 @@ class _TrackScreenState extends State<TrackScreen> {
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pagePadding,
-            AppSpacing.sm,
-            AppSpacing.pagePadding,
-            AppSpacing.xxl,
-          ),
-          children: [
+        child: RefreshIndicator(
+          onRefresh: () => provider.loadFromStorage(),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pagePadding,
+              AppSpacing.sm,
+              AppSpacing.pagePadding,
+              AppSpacing.xxl,
+            ),
+            children: [
             _SummaryBar(
               receivedPaise: visibleReceivedPaise,
               spentPaise: visibleSpentPaise,
@@ -242,11 +246,24 @@ class _TrackScreenState extends State<TrackScreen> {
             ],
             const SizedBox(height: AppSpacing.md),
             if (allItems.isEmpty)
-              _EmptyTrackState(
-                onLoadSample: () => provider.loadSampleData(now: now),
+              EmptyStateCard(
+                icon: Icons.receipt_long_outlined,
+                title: 'No transactions recorded yet.',
+                message:
+                    'Add a Spent or Received entry using the keypad, or preview sample student entries.',
+                secondaryLabel: 'Load Demo Data',
+                onSecondary: () => provider.loadSampleData(now: now),
               )
             else if (visibleItems.isEmpty)
-              _NoMatchesState(onClearFilters: _clearFilters)
+              EmptyStateCard(
+                icon: Icons.search_off_rounded,
+                title: 'No matching entries',
+                message:
+                    'Try a different keyword or reset the active filters.',
+                secondaryLabel: 'Clear filters',
+                secondaryIcon: Icons.filter_alt_off_outlined,
+                onSecondary: _clearFilters,
+              )
             else ...[
               if (todayItems.isNotEmpty)
                 _TransactionGroupSection(
@@ -282,6 +299,7 @@ class _TrackScreenState extends State<TrackScreen> {
               ),
             ],
           ],
+        ),
         ),
       ),
     );
@@ -749,91 +767,6 @@ class _TransactionRow extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NoMatchesState extends StatelessWidget {
-  const _NoMatchesState({required this.onClearFilters});
-
-  final VoidCallback onClearFilters;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.budgetColors;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          children: [
-            Icon(Icons.search_off_rounded, size: 36, color: colors.mutedText),
-            const SizedBox(height: AppSpacing.sm),
-            Text('No matching entries', style: theme.textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Try a different keyword or reset the active filters.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            OutlinedButton(
-              onPressed: onClearFilters,
-              child: const Text('Clear filters'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyTrackState extends StatelessWidget {
-  const _EmptyTrackState({required this.onLoadSample});
-
-  final VoidCallback onLoadSample;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.budgetColors;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: colors.cardMuted,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.receipt_long_outlined,
-                color: colors.mutedText,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'No transactions recorded yet.',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Add a Spent or Received entry using the keypad, or preview sample student entries.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            OutlinedButton.icon(
-              onPressed: onLoadSample,
-              icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-              label: const Text('Load Demo Data'),
-            ),
-          ],
         ),
       ),
     );
