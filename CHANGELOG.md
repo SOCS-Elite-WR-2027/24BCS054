@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b1cf361] - 2026-12-29 16:51:28 IST
+
+- **Progression**: `6c7123e` --> `96e7c32` --> `b1cf361`
+- **Old Commit Hash**: `6c7123e` (changelog commit: `96e7c32`)
+- **New Commit Hash**: `b1cf361`
+- **Timestamp (IST)**: `2026-12-29 16:51:28 IST`
+- **Commit Message**: `feat(ui): add Split-Bill calculator screen`
+
+### Progression Summary
+Built SplitBillScreen equal-split calculator with title, total INR input, Paid by me toggle, 2-12 participant stepper, and editable friend names.
+Wired live exact integer-paise share previews with remainder verification banner and Save Split Bill persistence via BudgetProvider.
+Verified flutter analyze passes with 0 issues and widget tests pass (2/2).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this Split-Bill UI commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [6c7123e] - 2026-12-29 16:49:11 IST
 
 - **Progression**: `698b388` --> `847f17f` --> `6c7123e`
