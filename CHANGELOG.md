@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d2f4508] - 2026-12-29 17:20:11 IST
+
+- **Progression**: `3647d09` --> `f4311b6` --> `d2f4508`
+- **Old Commit Hash**: `3647d09` (changelog commit: `f4311b6`)
+- **New Commit Hash**: `d2f4508`
+- **Timestamp (IST)**: `2026-12-29 17:20:11 IST`
+- **Commit Message**: `test(unit): add unit tests for helpers and budget calculations`
+
+### Progression Summary
+Added 18 unit tests across currency_utils_test.dart, date_utils_test.dart, and budget_calculations_test.dart (20/20 total tests passing).
+Covered INR formatting/rounding/parsing, leap-year and midnight date helpers, split-bill remainder math, calculator expression evaluation, Safe-to-Spend, stash overdraft guards, IOUs, alerts, and corrupt JSON recovery.
+Verified flutter analyze passes with 0 issues.
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this unit-test commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [3647d09] - 2026-12-29 17:17:50 IST
 
 - **Progression**: `ab80e00` --> `ced73cf` --> `3647d09`
