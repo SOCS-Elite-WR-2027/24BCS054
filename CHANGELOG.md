@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [76bc6df] - 2026-12-29 16:33:45 IST
+
+- **Progression**: `eaebbe9` --> `e269028` --> `76bc6df`
+- **Old Commit Hash**: `eaebbe9` (changelog commit: `e269028`)
+- **New Commit Hash**: `76bc6df`
+- **Timestamp (IST)**: `2026-12-29 16:33:45 IST`
+- **Commit Message**: `feat(storage): persist BudgetFlow data offline with shared_preferences`
+
+### Progression Summary
+Added versioned StorageService (shared_preferences JSON keys) with corrupt-data backup and safe error handling.
+Updated BudgetProvider for offline auto-persistence across transactions, stashes, splits, alerts, and settings plus startup loading screen.
+Captured verified 1920x1200 Chrome screenshot at assets/screenshots/02-add-entry-keypad.png (flutter analyze: 0 issues, 2/2 tests passing).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this storage commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [eaebbe9] - 2026-12-29 16:30:29 IST
 
 - **Progression**: `3e3b587` --> `ee31bb5` --> `eaebbe9`
