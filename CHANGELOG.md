@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0c9377b] - 2026-12-29 16:05:59 IST
+
+- **Progression**: `a8846de` --> `7ec3ea1` --> `0c9377b`
+- **Old Commit Hash**: `a8846de` (changelog commit: `7ec3ea1`)
+- **New Commit Hash**: `0c9377b`
+- **Timestamp (IST)**: `2026-12-29 16:05:59 IST`
+- **Commit Message**: `feat(theme): add Material 3 light and dark theme`
+
+### Progression Summary
+Expanded Source-Code/lib/theme/theme.dart with BudgetColors ThemeExtension (primary, background, card, text, mutedText, success, warning, danger, stash).
+Added AppSpacing, AppRadii, tabular-figure typography scale, and Material 3 component themes for light and dark modes.
+Verified flutter analyze passes with 0 issues.
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were written to D:\BudgetFlow\setup\keylogger\Windows\logs/ for this theme commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [a8846de] - 2026-12-29 16:02:28 IST
 
 - **Progression**: `bebe352` --> `49397b2` --> `a8846de`
