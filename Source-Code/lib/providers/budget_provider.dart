@@ -1,29 +1,90 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/split_bill.dart';
 import '../models/stash_goal.dart';
 import '../models/transaction_item.dart';
+import '../services/storage_service.dart';
 import '../utils/date_utils.dart';
 import '../utils/sample_data.dart';
 
-/// Central offline state controller for BudgetFlow using [ChangeNotifier].
+/// Central offline state controller for BudgetFlow using [ChangeNotifier]
+/// and [StorageService] (`shared_preferences`).
 class BudgetProvider extends ChangeNotifier {
-  BudgetProvider({DateTime? cycleEndDate})
-      : _cycleEndDate = cycleEndDate ?? _defaultCycleEnd(DateTime.now());
+  BudgetProvider({
+    StorageService? storageService,
+    DateTime? cycleEndDate,
+  })  : _storage = storageService ?? StorageService(),
+        _cycleEndDate = cycleEndDate ?? _defaultCycleEnd(DateTime.now());
 
+  final StorageService _storage;
   final List<TransactionItem> _transactions = <TransactionItem>[];
   final List<StashGoal> _stashes = <StashGoal>[];
   final List<SplitBill> _splits = <SplitBill>[];
+  final Set<String> _dismissedAlertIds = <String>{};
+
   DateTime _cycleEndDate;
   ThemeMode _themeMode = ThemeMode.system;
+  int _lowBalanceThresholdPaise = 50000; // ₹500
+  bool _alertsEnabled = true;
   TransactionType _pendingEntryType = TransactionType.spent;
+
+  bool _isLoading = false;
+  bool _hasLoaded = false;
+  String? _storageError;
 
   List<TransactionItem> get transactions => List.unmodifiable(_transactions);
   List<StashGoal> get stashes => List.unmodifiable(_stashes);
   List<SplitBill> get splits => List.unmodifiable(_splits);
+  Set<String> get dismissedAlertIds => Set.unmodifiable(_dismissedAlertIds);
+
   DateTime get cycleEndDate => _cycleEndDate;
   ThemeMode get themeMode => _themeMode;
+  int get lowBalanceThresholdPaise => _lowBalanceThresholdPaise;
+  bool get alertsEnabled => _alertsEnabled;
   TransactionType get pendingEntryType => _pendingEntryType;
+
+  bool get isLoading => _isLoading;
+  bool get hasLoaded => _hasLoaded;
+  String? get storageError => _storageError;
+
+  /// Loads persisted transactions, stashes, splits, alerts, and settings.
+  Future<void> loadFromStorage() async {
+    if (_isLoading) return;
+    _isLoading = true;
+    _storageError = null;
+    notifyListeners();
+
+    final snapshot = await _storage.loadAll();
+    _transactions
+      ..clear()
+      ..addAll(snapshot.transactions);
+    _stashes
+      ..clear()
+      ..addAll(snapshot.stashes);
+    _splits
+      ..clear()
+      ..addAll(snapshot.splits);
+    _dismissedAlertIds
+      ..clear()
+      ..addAll(snapshot.dismissedAlertIds);
+
+    _themeMode = snapshot.settings.themeMode;
+    _cycleEndDate =
+        snapshot.settings.cycleEndDate ?? _defaultCycleEnd(DateTime.now());
+    _lowBalanceThresholdPaise = snapshot.settings.lowBalanceThresholdPaise;
+    _alertsEnabled = snapshot.settings.alertsEnabled;
+
+    if (snapshot.hadReadError) {
+      _storageError =
+          'Some saved data could not be read and was safely backed up.';
+    }
+
+    _isLoading = false;
+    _hasLoaded = true;
+    notifyListeners();
+  }
 
   /// Liquid cash available (`received + withdrawals + settlements - spent - deposits`).
   int get totalCashPaise {
@@ -103,20 +164,20 @@ class BudgetProvider extends ChangeNotifier {
   /// Remaining safe amount for today after subtracting [spentTodayPaise].
   int remainingTodaySafePaise({DateTime? now}) {
     final ref = now ?? DateTime.now();
-    final safeStartOfDay = dailySafeToSpendPaise(now: ref);
-    return safeStartOfDay - spentTodayPaise(now: ref);
+    return dailySafeToSpendPaise(now: ref) - spentTodayPaise(now: ref);
   }
 
-  /// Adds a validated [TransactionItem]. Returns `false` if invalid or duplicate.
+  /// Adds a validated [TransactionItem] and persists locally.
   bool addTransaction(TransactionItem item) {
     if (item.amountPaise <= 0 || item.category.trim().isEmpty) return false;
     if (_transactions.any((t) => t.id == item.id)) return false;
     _transactions.insert(0, item);
     notifyListeners();
+    unawaited(_persistTransactions());
     return true;
   }
 
-  /// Replaces an existing transaction with matching `id`.
+  /// Replaces an existing transaction with matching `id` and persists locally.
   bool updateTransaction(TransactionItem updated) {
     if (updated.amountPaise <= 0 || updated.category.trim().isEmpty) {
       return false;
@@ -125,16 +186,64 @@ class BudgetProvider extends ChangeNotifier {
     if (index == -1) return false;
     _transactions[index] = updated;
     notifyListeners();
+    unawaited(_persistTransactions());
     return true;
   }
 
-  /// Removes a transaction by [id] and returns it (for Undo support).
+  /// Removes a transaction by [id], persists locally, and returns it for Undo.
   TransactionItem? deleteTransaction(String id) {
     final index = _transactions.indexWhere((t) => t.id == id);
     if (index == -1) return null;
     final removed = _transactions.removeAt(index);
     notifyListeners();
+    unawaited(_persistTransactions());
     return removed;
+  }
+
+  /// Adds or replaces a [StashGoal] and persists locally.
+  void saveStash(StashGoal stash) {
+    final index = _stashes.indexWhere((s) => s.id == stash.id);
+    if (index == -1) {
+      _stashes.add(stash);
+    } else {
+      _stashes[index] = stash;
+    }
+    notifyListeners();
+    unawaited(_persistStashes());
+  }
+
+  /// Deletes a stash by [id] and persists locally.
+  void deleteStash(String id) {
+    _stashes.removeWhere((s) => s.id == id);
+    notifyListeners();
+    unawaited(_persistStashes());
+  }
+
+  /// Adds or replaces a [SplitBill] and persists locally.
+  void saveSplitBill(SplitBill bill) {
+    final index = _splits.indexWhere((b) => b.id == bill.id);
+    if (index == -1) {
+      _splits.insert(0, bill);
+    } else {
+      _splits[index] = bill;
+    }
+    notifyListeners();
+    unawaited(_persistSplits());
+  }
+
+  /// Deletes a split bill by [id] and persists locally.
+  void deleteSplitBill(String id) {
+    _splits.removeWhere((b) => b.id == id);
+    notifyListeners();
+    unawaited(_persistSplits());
+  }
+
+  /// Marks an alert ID dismissed and persists locally.
+  void dismissAlert(String alertId) {
+    if (_dismissedAlertIds.add(alertId)) {
+      notifyListeners();
+      unawaited(_storage.saveDismissedAlerts(_dismissedAlertIds));
+    }
   }
 
   /// Pre-selects `spent` or `received` before opening the Add Entry tab.
@@ -144,7 +253,7 @@ class BudgetProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Loads optional demo student entries for quick exploration.
+  /// Loads optional demo student entries and persists them locally.
   void loadSampleData({DateTime? now}) {
     final ref = now ?? DateTime.now();
     _transactions
@@ -157,17 +266,100 @@ class BudgetProvider extends ChangeNotifier {
       ..clear()
       ..addAll(SampleData.splits(ref));
     notifyListeners();
+    unawaited(_persistAllCollections());
+  }
+
+  /// Clears all persisted data for a clean reset.
+  Future<void> clearAllData() async {
+    _transactions.clear();
+    _stashes.clear();
+    _splits.clear();
+    _dismissedAlertIds.clear();
+    _storageError = null;
+    _cycleEndDate = _defaultCycleEnd(DateTime.now());
+    notifyListeners();
+    final ok = await _storage.clearAll();
+    if (!ok) {
+      _storageError = 'Could not clear local storage.';
+      notifyListeners();
+    }
   }
 
   void setThemeMode(ThemeMode mode) {
     if (_themeMode == mode) return;
     _themeMode = mode;
     notifyListeners();
+    unawaited(_persistSettings());
   }
 
   void setCycleEndDate(DateTime date) {
     _cycleEndDate = BudgetDateUtils.startOfDay(date);
     notifyListeners();
+    unawaited(_persistSettings());
+  }
+
+  void setLowBalanceThresholdPaise(int thresholdPaise) {
+    if (thresholdPaise < 0) return;
+    _lowBalanceThresholdPaise = thresholdPaise;
+    notifyListeners();
+    unawaited(_persistSettings());
+  }
+
+  void setAlertsEnabled(bool enabled) {
+    if (_alertsEnabled == enabled) return;
+    _alertsEnabled = enabled;
+    notifyListeners();
+    unawaited(_persistSettings());
+  }
+
+  void clearStorageError() {
+    if (_storageError == null) return;
+    _storageError = null;
+    notifyListeners();
+  }
+
+  BudgetSettings get _currentSettings => BudgetSettings(
+        themeMode: _themeMode,
+        cycleEndDate: _cycleEndDate,
+        lowBalanceThresholdPaise: _lowBalanceThresholdPaise,
+        alertsEnabled: _alertsEnabled,
+      );
+
+  Future<void> _persistTransactions() async {
+    final ok = await _storage.saveTransactions(_transactions);
+    _recordWriteOutcome(ok, 'transactions');
+  }
+
+  Future<void> _persistStashes() async {
+    final ok = await _storage.saveStashes(_stashes);
+    _recordWriteOutcome(ok, 'savings stashes');
+  }
+
+  Future<void> _persistSplits() async {
+    final ok = await _storage.saveSplits(_splits);
+    _recordWriteOutcome(ok, 'split bills');
+  }
+
+  Future<void> _persistSettings() async {
+    final ok = await _storage.saveSettings(_currentSettings);
+    _recordWriteOutcome(ok, 'settings');
+  }
+
+  Future<void> _persistAllCollections() async {
+    await _persistTransactions();
+    await _persistStashes();
+    await _persistSplits();
+    await _persistSettings();
+  }
+
+  void _recordWriteOutcome(bool ok, String label) {
+    if (!ok) {
+      _storageError = 'Could not save $label locally.';
+      notifyListeners();
+    } else if (_storageError != null) {
+      _storageError = null;
+      notifyListeners();
+    }
   }
 
   static DateTime _defaultCycleEnd(DateTime now) =>

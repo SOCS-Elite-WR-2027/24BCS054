@@ -19,7 +19,8 @@ class BudgetFlowApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = context.watch<BudgetProvider>().themeMode;
+    final provider = context.watch<BudgetProvider>();
+    final themeMode = provider.themeMode;
 
     return MaterialApp(
       title: 'BudgetFlow',
@@ -29,9 +30,43 @@ class BudgetFlowApp extends StatelessWidget {
       themeMode: themeMode,
       initialRoute: homeRoute,
       routes: <String, WidgetBuilder>{
-        homeRoute: (_) => const BudgetFlowShell(),
+        homeRoute: (_) => provider.isLoading
+            ? const _StartupLoadingScreen()
+            : const BudgetFlowShell(),
         splitBillRoute: (_) => const SplitBillScreen(),
       },
+    );
+  }
+}
+
+class _StartupLoadingScreen extends StatelessWidget {
+  const _StartupLoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.budgetColors;
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.account_balance_wallet_rounded,
+              size: 44,
+              color: colors.primary,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text('BudgetFlow', style: theme.textTheme.titleLarge),
+            const SizedBox(height: AppSpacing.md),
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

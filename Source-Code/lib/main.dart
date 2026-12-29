@@ -10,7 +10,7 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider<BudgetProvider>(
-          create: (_) => BudgetProvider(),
+          create: (_) => BudgetProvider()..loadFromStorage(),
         ),
       ],
       child: const BudgetFlowApp(),
