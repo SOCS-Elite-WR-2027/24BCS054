@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [698b388] - 2026-12-29 16:43:11 IST
+
+- **Progression**: `2e48237` --> `0b77c74` --> `698b388`
+- **Old Commit Hash**: `2e48237` (changelog commit: `0b77c74`)
+- **New Commit Hash**: `698b388`
+- **Timestamp (IST)**: `2026-12-29 16:43:11 IST`
+- **Commit Message**: `feat(track): add search and filter chips to history`
+
+### Progression Summary
+Added case-insensitive search bar (title, category, notes) to TrackScreen with quick clear button.
+Added type filter chips (All, Spent, Received) and dynamic category filter chips with filtered summary bar and Clear filters state.
+Verified flutter analyze passes with 0 issues and widget tests pass (2/2).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this Track filter commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [2e48237] - 2026-12-29 16:39:18 IST
 
 - **Progression**: `76bc6df` --> `c05520a` --> `2e48237`
