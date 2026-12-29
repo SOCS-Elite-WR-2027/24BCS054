@@ -98,39 +98,53 @@ class _BudgetFlowShellState extends State<BudgetFlowShell> {
   ];
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final unreadAlerts = context.watch<BudgetProvider>().activeAlertCount;
+
+    return Scaffold(
         body: IndexedStack(index: _selectedIndex, children: _pages),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: (index) =>
               setState(() => _selectedIndex = index),
-          destinations: const <NavigationDestination>[
-            NavigationDestination(
+          destinations: <NavigationDestination>[
+            const NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home_rounded),
               label: 'Home',
             ),
-            NavigationDestination(
+            const NavigationDestination(
               icon: Icon(Icons.receipt_long_outlined),
               selectedIcon: Icon(Icons.receipt_long_rounded),
               label: 'Track',
             ),
-            NavigationDestination(
+            const NavigationDestination(
               icon: Icon(Icons.add_circle_outline_rounded),
               selectedIcon: Icon(Icons.add_circle_rounded),
               label: 'Add',
             ),
-            NavigationDestination(
+            const NavigationDestination(
               icon: Icon(Icons.savings_outlined),
               selectedIcon: Icon(Icons.savings_rounded),
               label: 'Goals',
             ),
             NavigationDestination(
-              icon: Icon(Icons.notifications_outlined),
-              selectedIcon: Icon(Icons.notifications_rounded),
+              icon: unreadAlerts > 0
+                  ? Badge.count(
+                      count: unreadAlerts,
+                      child: const Icon(Icons.notifications_outlined),
+                    )
+                  : const Icon(Icons.notifications_outlined),
+              selectedIcon: unreadAlerts > 0
+                  ? Badge.count(
+                      count: unreadAlerts,
+                      child: const Icon(Icons.notifications_rounded),
+                    )
+                  : const Icon(Icons.notifications_rounded),
               label: 'Alerts',
             ),
           ],
         ),
       );
+  }
 }
