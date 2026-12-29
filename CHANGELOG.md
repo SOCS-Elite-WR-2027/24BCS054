@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [09a128b] - 2026-12-29 16:16:40 IST
+
+- **Progression**: `5427f2b` --> `e332268` --> `09a128b`
+- **Old Commit Hash**: `5427f2b` (changelog commit: `e332268`)
+- **New Commit Hash**: `09a128b`
+- **Timestamp (IST)**: `2026-12-29 16:16:40 IST`
+- **Commit Message**: `feat(models): add transaction, stash, and split-bill models`
+
+### Progression Summary
+Implemented integer-paise TransactionItem, StashGoal, and SplitBill/SplitParticipant models with safe JSON codecs and copyWith.
+Added equalSharesPaise remainder distribution on SplitBill so shares always sum exactly to totalPaise.
+Updated lib/utils/sample_data.dart with realistic student pocket money, canteen, travel, stash, and split-bill fixtures relative to today.
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this models commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [5427f2b] - 2026-12-29 16:12:49 IST
 
 - **Progression**: `f0fbb92` --> `2d6a4f7` --> `5427f2b`
