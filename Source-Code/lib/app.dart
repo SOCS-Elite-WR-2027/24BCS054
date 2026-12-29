@@ -55,7 +55,9 @@ class _BudgetFlowShellState extends State<BudgetFlowShell> {
       onNavigateToTrack: () => setState(() => _selectedIndex = 1),
     ),
     const TrackScreen(),
-    const AddEntryScreen(),
+    AddEntryScreen(
+      onSaved: (_) => setState(() => _selectedIndex = 0),
+    ),
     const GoalsScreen(),
     const AlertsScreen(),
   ];

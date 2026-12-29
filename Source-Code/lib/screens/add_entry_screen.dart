@@ -180,6 +180,12 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       });
       return;
     }
+    if (_selectedCategory.trim().isEmpty) {
+      setState(() {
+        _validationError = 'Select a category before saving.';
+      });
+      return;
+    }
 
     setState(() {
       _isSaving = true;
@@ -189,6 +195,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     final titleText = _titleController.text.trim();
     final notesText = _notesController.text.trim();
     final now = DateTime.now();
+    final isEditing = widget.initialItem != null;
     final entry = TransactionItem(
       id: widget.initialItem?.id ?? 'tx_${now.microsecondsSinceEpoch}',
       title: titleText.isEmpty ? _selectedCategory : titleText,
@@ -200,35 +207,44 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
       createdAt: widget.initialItem?.createdAt ?? now,
     );
 
-    // Prompt 9 logs validated entries; persistence & provider CRUD land next.
-    debugPrint(
-      '[BudgetFlow][EntryLog] ${entry.type.name.toUpperCase()} '
-      '${CurrencyUtils.formatINR(entry.amountPaise, showDecimals: true)} '
-      '| "${entry.title}" | ${entry.category} '
-      '| ${BudgetDateUtils.dayKey(entry.date)} '
-      '| notes="${entry.notes}"',
-    );
+    final provider = context.read<BudgetProvider>();
+    final saved = isEditing
+        ? provider.updateTransaction(entry)
+        : provider.addTransaction(entry);
 
-    widget.onSaved?.call(entry);
+    if (!saved) {
+      setState(() {
+        _isSaving = false;
+        _validationError = 'Could not save this entry. Please try again.';
+      });
+      return;
+    }
 
     final typeLabel = _type == TransactionType.received ? 'Received' : 'Spent';
     final amountLabel = CurrencyUtils.formatINR(entry.amountPaise);
+    final verb = isEditing ? 'Updated' : 'Saved';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Logged $typeLabel $amountLabel · ${entry.category}'),
+          content: Text('$verb $typeLabel $amountLabel · ${entry.category}'),
         ),
       );
 
     setState(() {
       _isSaving = false;
-      if (widget.initialItem == null) {
+      if (!isEditing) {
         _expression = '';
         _titleController.clear();
         _notesController.clear();
       }
     });
+
+    if (widget.onSaved != null) {
+      widget.onSaved!.call(entry);
+    } else if (isEditing && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop(entry);
+    }
   }
 
   @override

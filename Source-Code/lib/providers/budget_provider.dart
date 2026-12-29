@@ -6,7 +6,7 @@ import '../models/transaction_item.dart';
 import '../utils/date_utils.dart';
 import '../utils/sample_data.dart';
 
-/// Central offline state controller for BudgetFlow.
+/// Central offline state controller for BudgetFlow using [ChangeNotifier].
 class BudgetProvider extends ChangeNotifier {
   BudgetProvider({DateTime? cycleEndDate})
       : _cycleEndDate = cycleEndDate ?? _defaultCycleEnd(DateTime.now());
@@ -25,7 +25,7 @@ class BudgetProvider extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   TransactionType get pendingEntryType => _pendingEntryType;
 
-  /// Liquid cash available (received + withdrawals + settlements - spent - deposits).
+  /// Liquid cash available (`received + withdrawals + settlements - spent - deposits`).
   int get totalCashPaise {
     var total = 0;
     for (final tx in _transactions) {
@@ -61,6 +61,31 @@ class BudgetProvider extends ChangeNotifier {
     return total;
   }
 
+  /// Sum of `spent` entries dated today (local calendar day) in paise.
+  int spentTodayPaise({DateTime? now}) {
+    final ref = now ?? DateTime.now();
+    var total = 0;
+    for (final tx in _transactions) {
+      if (tx.type == TransactionType.spent &&
+          BudgetDateUtils.isToday(tx.date, reference: ref)) {
+        total += tx.amountPaise;
+      }
+    }
+    return total;
+  }
+
+  /// Convenience rupee view of [totalCashPaise].
+  double get totalCash => totalCashPaise / 100.0;
+
+  /// Convenience rupee view of [totalReceivedPaise].
+  double get totalReceived => totalReceivedPaise / 100.0;
+
+  /// Convenience rupee view of [totalSpentPaise].
+  double get totalSpent => totalSpentPaise / 100.0;
+
+  /// Convenience rupee view of [dailySafeToSpendPaise].
+  double get safeToSpend => dailySafeToSpendPaise() / 100.0;
+
   /// Inclusive calendar days remaining in the active budget cycle (min 1).
   int remainingCycleDays({DateTime? now}) =>
       BudgetDateUtils.remainingDaysInclusive(
@@ -73,6 +98,43 @@ class BudgetProvider extends ChangeNotifier {
     final available = totalCashPaise > 0 ? totalCashPaise : 0;
     final days = remainingCycleDays(now: now);
     return available ~/ days;
+  }
+
+  /// Remaining safe amount for today after subtracting [spentTodayPaise].
+  int remainingTodaySafePaise({DateTime? now}) {
+    final ref = now ?? DateTime.now();
+    final safeStartOfDay = dailySafeToSpendPaise(now: ref);
+    return safeStartOfDay - spentTodayPaise(now: ref);
+  }
+
+  /// Adds a validated [TransactionItem]. Returns `false` if invalid or duplicate.
+  bool addTransaction(TransactionItem item) {
+    if (item.amountPaise <= 0 || item.category.trim().isEmpty) return false;
+    if (_transactions.any((t) => t.id == item.id)) return false;
+    _transactions.insert(0, item);
+    notifyListeners();
+    return true;
+  }
+
+  /// Replaces an existing transaction with matching `id`.
+  bool updateTransaction(TransactionItem updated) {
+    if (updated.amountPaise <= 0 || updated.category.trim().isEmpty) {
+      return false;
+    }
+    final index = _transactions.indexWhere((t) => t.id == updated.id);
+    if (index == -1) return false;
+    _transactions[index] = updated;
+    notifyListeners();
+    return true;
+  }
+
+  /// Removes a transaction by [id] and returns it (for Undo support).
+  TransactionItem? deleteTransaction(String id) {
+    final index = _transactions.indexWhere((t) => t.id == id);
+    if (index == -1) return null;
+    final removed = _transactions.removeAt(index);
+    notifyListeners();
+    return removed;
   }
 
   /// Pre-selects `spent` or `received` before opening the Add Entry tab.
