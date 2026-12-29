@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8b7f18f] - 2026-12-29 16:56:31 IST
+
+- **Progression**: `b1cf361` --> `bf31f1e` --> `8b7f18f`
+- **Old Commit Hash**: `b1cf361` (changelog commit: `bf31f1e`)
+- **New Commit Hash**: `8b7f18f`
+- **Timestamp (IST)**: `2026-12-29 16:56:31 IST`
+- **Commit Message**: `feat(split): add IOU tracking and settle status`
+
+### Progression Summary
+Added IOU balance summary (owedToMePaise, iOwePaise, pending/settled counts) and toggle settlement methods in BudgetProvider.
+Upgraded SplitBillScreen with IOU Balance card, All/Pending/Settled filter chips, participant settlement chips, Mark Settled/Reopen and delete confirmation dialogs.
+Captured verified 1920x1200 Chrome screenshot at assets/screenshots/04-split-bill-ious.png (flutter analyze: 0 issues, 2/2 tests passing).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this IOU commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [b1cf361] - 2026-12-29 16:51:28 IST
 
 - **Progression**: `6c7123e` --> `96e7c32` --> `b1cf361`
