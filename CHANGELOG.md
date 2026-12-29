@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3647d09] - 2026-12-29 17:17:50 IST
+
+- **Progression**: `ab80e00` --> `ced73cf` --> `3647d09`
+- **Old Commit Hash**: `ab80e00` (changelog commit: `ced73cf`)
+- **New Commit Hash**: `3647d09`
+- **Timestamp (IST)**: `2026-12-29 17:17:50 IST`
+- **Commit Message**: `fix(core): resolve top 3 edge-case bugs from review`
+
+### Progression Summary
+Fixed midnight and month-end Safe-to-Spend rollover with WidgetsBindingObserver, midnight Timer, and refreshForCalendarDay().
+Added _isSaving double-tap guard on Goals _AdjustStashSheet and serialized FIFO _writeQueue in BudgetProvider for safe async persistence.
+Added FittedBox/Wrap/ellipsis overflow guards for large INR amounts and long titles (flutter analyze: 0 issues, 2/2 tests passing).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this bug-fix commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [ab80e00] - 2026-12-29 17:14:43 IST
 
 - **Progression**: `4b10aaf` --> `f97b726` --> `ab80e00`
