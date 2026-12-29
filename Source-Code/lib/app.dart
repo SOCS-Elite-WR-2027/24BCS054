@@ -1,50 +1,96 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
-import 'theme/app_theme.dart';
+import 'providers/budget_provider.dart';
+import 'screens/add_entry_screen.dart';
+import 'screens/alerts_screen.dart';
+import 'screens/goals_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/split_bill_screen.dart';
+import 'screens/track_screen.dart';
+import 'theme/theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+/// Root Material 3 application and named route configuration for BudgetFlow.
+class BudgetFlowApp extends StatelessWidget {
+  const BudgetFlowApp({super.key});
 
-  @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
-}
-
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
-  int _selectedIndex = 0;
+  static const String homeRoute = '/';
+  static const String splitBillRoute = '/split-bill';
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
+    final themeMode = context.watch<BudgetProvider>().themeMode;
 
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: 'BudgetFlow',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
-      ),
+      theme: BudgetFlowTheme.light,
+      darkTheme: BudgetFlowTheme.dark,
+      themeMode: themeMode,
+      initialRoute: homeRoute,
+      routes: <String, WidgetBuilder>{
+        homeRoute: (_) => const BudgetFlowShell(),
+        splitBillRoute: (_) => const SplitBillScreen(),
+      },
     );
   }
+}
+
+/// Primary 5-tab navigation shell preserving tab state via [IndexedStack].
+class BudgetFlowShell extends StatefulWidget {
+  const BudgetFlowShell({this.initialIndex = 0, super.key});
+
+  final int initialIndex;
+
+  @override
+  State<BudgetFlowShell> createState() => _BudgetFlowShellState();
+}
+
+class _BudgetFlowShellState extends State<BudgetFlowShell> {
+  late int _selectedIndex = widget.initialIndex.clamp(0, 4);
+
+  static const List<Widget> _pages = <Widget>[
+    HomeScreen(),
+    TrackScreen(),
+    AddEntryScreen(),
+    GoalsScreen(),
+    AlertsScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: IndexedStack(index: _selectedIndex, children: _pages),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: (index) =>
+              setState(() => _selectedIndex = index),
+          destinations: const <NavigationDestination>[
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long_rounded),
+              label: 'Track',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.add_circle_outline_rounded),
+              selectedIcon: Icon(Icons.add_circle_rounded),
+              label: 'Add',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.savings_outlined),
+              selectedIcon: Icon(Icons.savings_rounded),
+              label: 'Goals',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.notifications_outlined),
+              selectedIcon: Icon(Icons.notifications_rounded),
+              label: 'Alerts',
+            ),
+          ],
+        ),
+      );
 }
