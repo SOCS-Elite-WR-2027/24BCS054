@@ -253,6 +253,24 @@ class BudgetProvider extends ChangeNotifier {
     unawaited(_persistStashes());
   }
 
+  /// Deposits (`deltaPaise > 0`) or withdraws (`deltaPaise < 0`) from a stash
+  /// and persists locally. Returns `false` if invalid or exceeds saved balance.
+  bool adjustStashBalance(String id, int deltaPaise) {
+    if (deltaPaise == 0) return false;
+    final index = _stashes.indexWhere((s) => s.id == id);
+    if (index == -1) return false;
+    final current = _stashes[index];
+    final nextSaved = current.savedPaise + deltaPaise;
+    if (nextSaved < 0) return false;
+    _stashes[index] = current.copyWith(
+      savedPaise: nextSaved,
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    unawaited(_persistStashes());
+    return true;
+  }
+
   /// Adds or replaces a [SplitBill] and persists locally.
   void saveSplitBill(SplitBill bill) {
     final index = _splits.indexWhere((b) => b.id == bill.id);

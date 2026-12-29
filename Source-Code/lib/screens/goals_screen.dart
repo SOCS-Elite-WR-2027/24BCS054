@@ -9,18 +9,22 @@ import '../utils/date_utils.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_input.dart';
 
-/// Flexible student Savings Stashes (Goals) screen displaying progress bars,
-/// saved vs target amounts (₹), and a floating `+` button to create new stashes.
+/// Flexible student Savings Stashes (Goals) screen displaying smooth animated
+/// progress bars, saved vs target amounts (₹), deposit/withdraw/edit/delete
+/// actions, and a floating `+` button to create new stashes.
 class GoalsScreen extends StatelessWidget {
   const GoalsScreen({super.key});
 
-  Future<void> _openCreateStashSheet(BuildContext context) async {
+  Future<void> _openStashFormSheet(
+    BuildContext context, {
+    StashGoal? existing,
+  }) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => const _CreateStashSheet(),
+      builder: (_) => _StashFormSheet(existing: existing),
     );
   }
 
@@ -43,7 +47,7 @@ class GoalsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Goals & Stashes')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openCreateStashSheet(context),
+        onPressed: () => _openStashFormSheet(context),
         icon: const Icon(Icons.add_rounded),
         label: const Text('New Stash'),
       ),
@@ -78,12 +82,15 @@ class GoalsScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             if (stashes.isEmpty)
               _EmptyStashesCard(
-                onCreate: () => _openCreateStashSheet(context),
+                onCreate: () => _openStashFormSheet(context),
                 onLoadSample: () => provider.loadSampleData(),
               )
             else
               for (final stash in stashes) ...[
-                _StashGoalCard(stash: stash),
+                _StashGoalCard(
+                  stash: stash,
+                  onEdit: () => _openStashFormSheet(context, existing: stash),
+                ),
                 const SizedBox(height: AppSpacing.md),
               ],
           ],
@@ -198,11 +205,16 @@ class _StashesSummaryCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             ClipRRect(
               borderRadius: AppRadii.chip,
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 9,
-                backgroundColor: colors.cardMuted,
-                valueColor: AlwaysStoppedAnimation<Color>(colors.stashAccent),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: progress),
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOutCubic,
+                builder: (_, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 9,
+                  backgroundColor: colors.cardMuted,
+                  valueColor: AlwaysStoppedAnimation<Color>(colors.stashAccent),
+                ),
               ),
             ),
           ],
@@ -213,9 +225,65 @@ class _StashesSummaryCard extends StatelessWidget {
 }
 
 class _StashGoalCard extends StatelessWidget {
-  const _StashGoalCard({required this.stash});
+  const _StashGoalCard({
+    required this.stash,
+    required this.onEdit,
+  });
 
   final StashGoal stash;
+  final VoidCallback onEdit;
+
+  Future<void> _openAdjustSheet(
+    BuildContext context, {
+    required bool isDeposit,
+  }) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _AdjustStashSheet(
+        stash: stash,
+        isDeposit: isDeposit,
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final provider = context.read<BudgetProvider>();
+    final colors = context.budgetColors;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete stash?'),
+        content: Text(
+          'Delete "${stash.name}" (${CurrencyUtils.formatINR(stash.savedPaise)} saved)?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.danger,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      provider.deleteStash(stash.id);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text('Deleted "${stash.name}"')));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -286,6 +354,38 @@ class _StashGoalCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                PopupMenuButton<String>(
+                  tooltip: 'More actions',
+                  onSelected: (value) {
+                    if (value == 'edit') {
+                      onEdit();
+                    } else if (value == 'delete') {
+                      _confirmDelete(context);
+                    }
+                  },
+                  itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                    PopupMenuItem<String>(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_outlined, size: 18),
+                          SizedBox(width: AppSpacing.sm),
+                          Text('Edit goal'),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete_outline_rounded, size: 18),
+                          SizedBox(width: AppSpacing.sm),
+                          Text('Delete stash'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
@@ -328,15 +428,183 @@ class _StashGoalCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             ClipRRect(
               borderRadius: AppRadii.chip,
-              child: LinearProgressIndicator(
-                value: stash.progress,
-                minHeight: 8,
-                backgroundColor: colors.cardMuted,
-                valueColor: AlwaysStoppedAnimation<Color>(accent),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: stash.progress),
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOutCubic,
+                builder: (_, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 8,
+                  backgroundColor: colors.cardMuted,
+                  valueColor: AlwaysStoppedAnimation<Color>(accent),
+                ),
               ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    onPressed: () =>
+                        _openAdjustSheet(context, isDeposit: true),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Add Money'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: stash.savedPaise > 0
+                        ? () => _openAdjustSheet(context, isDeposit: false)
+                        : null,
+                    icon: const Icon(Icons.remove_rounded, size: 18),
+                    label: const Text('Withdraw'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AdjustStashSheet extends StatefulWidget {
+  const _AdjustStashSheet({
+    required this.stash,
+    required this.isDeposit,
+  });
+
+  final StashGoal stash;
+  final bool isDeposit;
+
+  @override
+  State<_AdjustStashSheet> createState() => _AdjustStashSheetState();
+}
+
+class _AdjustStashSheetState extends State<_AdjustStashSheet> {
+  static const List<int> _quickRupees = <int>[100, 250, 500, 1000];
+  final TextEditingController _amountController = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    super.dispose();
+  }
+
+  void _apply() {
+    final amountPaise =
+        CurrencyUtils.parseRupeesToPaise(_amountController.text) ?? 0;
+    if (amountPaise <= 0) {
+      setState(() => _error = 'Enter an amount greater than ₹0.');
+      return;
+    }
+    if (!widget.isDeposit && amountPaise > widget.stash.savedPaise) {
+      setState(
+        () => _error =
+            'You only have ${CurrencyUtils.formatINR(widget.stash.savedPaise)} in this stash.',
+      );
+      return;
+    }
+
+    final delta = widget.isDeposit ? amountPaise : -amountPaise;
+    final ok =
+        context.read<BudgetProvider>().adjustStashBalance(widget.stash.id, delta);
+    if (!ok) {
+      setState(() => _error = 'Could not update this stash. Please retry.');
+      return;
+    }
+
+    Navigator.of(context).pop();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.isDeposit
+                ? 'Added ${CurrencyUtils.formatINR(amountPaise)} to "${widget.stash.name}"'
+                : 'Withdrew ${CurrencyUtils.formatINR(amountPaise)} from "${widget.stash.name}"',
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.budgetColors;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        0,
+        AppSpacing.xl,
+        bottomInset + AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.isDeposit
+                ? 'Add to ${widget.stash.emoji} ${widget.stash.name}'
+                : 'Withdraw from ${widget.stash.emoji} ${widget.stash.name}',
+            style: theme.textTheme.headlineSmall,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Currently saved: ${CurrencyUtils.formatINR(widget.stash.savedPaise)} / ${CurrencyUtils.formatINR(widget.stash.targetPaise)}',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final rupees in _quickRupees)
+                ActionChip(
+                  label: Text('${widget.isDeposit ? '+' : '-'}₹$rupees'),
+                  onPressed: () => setState(() {
+                    _amountController.text = '$rupees';
+                    _error = null;
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppTextInput(
+            label: 'Amount (₹)',
+            controller: _amountController,
+            hintText: 'e.g., 250',
+            prefixText: '₹ ',
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => setState(() => _error = null),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              _error!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.danger,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            width: double.infinity,
+            child: AppButton(
+              label: widget.isDeposit ? 'Add Money' : 'Withdraw',
+              icon: widget.isDeposit
+                  ? Icons.add_rounded
+                  : Icons.remove_rounded,
+              onPressed: _apply,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -406,14 +674,16 @@ class _EmptyStashesCard extends StatelessWidget {
   }
 }
 
-class _CreateStashSheet extends StatefulWidget {
-  const _CreateStashSheet();
+class _StashFormSheet extends StatefulWidget {
+  const _StashFormSheet({this.existing});
+
+  final StashGoal? existing;
 
   @override
-  State<_CreateStashSheet> createState() => _CreateStashSheetState();
+  State<_StashFormSheet> createState() => _StashFormSheetState();
 }
 
-class _CreateStashSheetState extends State<_CreateStashSheet> {
+class _StashFormSheetState extends State<_StashFormSheet> {
   static const List<String> _emojis = <String>[
     '📚',
     '🎒',
@@ -434,15 +704,31 @@ class _CreateStashSheetState extends State<_CreateStashSheet> {
     0xFFBE123C,
   ];
 
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _targetController = TextEditingController();
-  final TextEditingController _initialController = TextEditingController();
+  late final TextEditingController _nameController;
+  late final TextEditingController _targetController;
+  late final TextEditingController _initialController;
 
-  String _selectedEmoji = '📚';
-  int _selectedColorHex = 0xFF0E7490;
+  late String _selectedEmoji;
+  late int _selectedColorHex;
   DateTime? _deadline;
   String? _error;
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    _nameController = TextEditingController(text: e?.name ?? '');
+    _targetController = TextEditingController(
+      text: e != null ? (e.targetPaise / 100).toStringAsFixed(0) : '',
+    );
+    _initialController = TextEditingController(
+      text: e != null ? (e.savedPaise / 100).toStringAsFixed(0) : '',
+    );
+    _selectedEmoji = e?.emoji ?? '📚';
+    _selectedColorHex = e?.colorHex ?? 0xFF0E7490;
+    _deadline = e?.deadline;
+  }
 
   @override
   void dispose() {
@@ -467,10 +753,11 @@ class _CreateStashSheetState extends State<_CreateStashSheet> {
   void _save() {
     if (_isSaving) return;
     final name = _nameController.text.trim();
-    final targetPaise = CurrencyUtils.parseRupeesToPaise(_targetController.text) ?? 0;
+    final targetPaise =
+        CurrencyUtils.parseRupeesToPaise(_targetController.text) ?? 0;
     final initialRaw = _initialController.text.trim();
     final savedPaise = initialRaw.isEmpty
-        ? 0
+        ? (widget.existing?.savedPaise ?? 0)
         : (CurrencyUtils.parseRupeesToPaise(initialRaw) ?? -1);
 
     if (name.isEmpty) {
@@ -482,7 +769,7 @@ class _CreateStashSheetState extends State<_CreateStashSheet> {
       return;
     }
     if (savedPaise < 0) {
-      setState(() => _error = 'Enter a valid starting saved amount.');
+      setState(() => _error = 'Enter a valid saved amount.');
       return;
     }
 
@@ -492,24 +779,42 @@ class _CreateStashSheetState extends State<_CreateStashSheet> {
     });
 
     final now = DateTime.now();
-    final stash = StashGoal(
-      id: 'stash_${now.microsecondsSinceEpoch}',
-      name: name,
-      targetPaise: targetPaise,
-      savedPaise: savedPaise,
-      emoji: _selectedEmoji,
-      colorHex: _selectedColorHex,
-      deadline: _deadline,
-      createdAt: now,
-      updatedAt: now,
-    );
+    final isEditing = widget.existing != null;
+    final stash = isEditing
+        ? widget.existing!.copyWith(
+            name: name,
+            targetPaise: targetPaise,
+            savedPaise: savedPaise,
+            emoji: _selectedEmoji,
+            colorHex: _selectedColorHex,
+            deadline: _deadline,
+            clearDeadline: _deadline == null,
+            updatedAt: now,
+          )
+        : StashGoal(
+            id: 'stash_${now.microsecondsSinceEpoch}',
+            name: name,
+            targetPaise: targetPaise,
+            savedPaise: savedPaise,
+            emoji: _selectedEmoji,
+            colorHex: _selectedColorHex,
+            deadline: _deadline,
+            createdAt: now,
+            updatedAt: now,
+          );
 
     context.read<BudgetProvider>().saveStash(stash);
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('Created stash "${stash.name}"')),
+        SnackBar(
+          content: Text(
+            isEditing
+                ? 'Updated "${stash.name}"'
+                : 'Created stash "${stash.name}"',
+          ),
+        ),
       );
   }
 
@@ -518,6 +823,7 @@ class _CreateStashSheetState extends State<_CreateStashSheet> {
     final theme = Theme.of(context);
     final colors = context.budgetColors;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final isEditing = widget.existing != null;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -531,7 +837,10 @@ class _CreateStashSheetState extends State<_CreateStashSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('New Savings Stash', style: theme.textTheme.headlineSmall),
+            Text(
+              isEditing ? 'Edit Savings Stash' : 'New Savings Stash',
+              style: theme.textTheme.headlineSmall,
+            ),
             const SizedBox(height: AppSpacing.md),
             AppTextInput(
               label: 'Goal name',
@@ -554,7 +863,7 @@ class _CreateStashSheetState extends State<_CreateStashSheet> {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: AppTextInput(
-                    label: 'Start with (₹)',
+                    label: isEditing ? 'Saved (₹)' : 'Start with (₹)',
                     controller: _initialController,
                     hintText: '0',
                     prefixText: '₹ ',
@@ -607,9 +916,16 @@ class _CreateStashSheetState extends State<_CreateStashSheet> {
               borderRadius: AppRadii.input,
               onTap: _pickDeadline,
               child: InputDecorator(
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Deadline (optional)',
-                  prefixIcon: Icon(Icons.event_outlined, size: 18),
+                  prefixIcon: const Icon(Icons.event_outlined, size: 18),
+                  suffixIcon: _deadline != null
+                      ? IconButton(
+                          tooltip: 'Clear deadline',
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          onPressed: () => setState(() => _deadline = null),
+                        )
+                      : null,
                 ),
                 child: Text(
                   _deadline == null
@@ -636,7 +952,7 @@ class _CreateStashSheetState extends State<_CreateStashSheet> {
             SizedBox(
               width: double.infinity,
               child: AppButton(
-                label: 'Create Stash',
+                label: isEditing ? 'Save Changes' : 'Create Stash',
                 icon: Icons.savings_outlined,
                 isBusy: _isSaving,
                 onPressed: _save,
