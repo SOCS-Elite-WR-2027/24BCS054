@@ -8,10 +8,87 @@ import '../theme/theme.dart';
 import '../utils/currency_utils.dart';
 import '../utils/date_utils.dart';
 
-/// Grouped transaction history screen showing Today, Yesterday, and Earlier
-/// entries with category badges, colour indicators, and Spent vs Received summary.
-class TrackScreen extends StatelessWidget {
+enum _TrackTypeFilter { all, spent, received }
+
+/// Grouped transaction history screen with search bar, type/category filter
+/// chips, colour indicators, and Spent vs Received summary bar.
+class TrackScreen extends StatefulWidget {
   const TrackScreen({super.key});
+
+  @override
+  State<TrackScreen> createState() => _TrackScreenState();
+}
+
+class _TrackScreenState extends State<TrackScreen> {
+  static const List<String> _defaultCategories = <String>[
+    'Food',
+    'Travel',
+    'Hostel',
+    'Books',
+    'Allowance',
+    'Freelance',
+  ];
+
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  _TrackTypeFilter _typeFilter = _TrackTypeFilter.all;
+  String? _selectedCategory;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _hasActiveFilters =>
+      _query.trim().isNotEmpty ||
+      _typeFilter != _TrackTypeFilter.all ||
+      _selectedCategory != null;
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _query = '';
+      _typeFilter = _TrackTypeFilter.all;
+      _selectedCategory = null;
+    });
+  }
+
+  List<String> _availableCategories(List<TransactionItem> all) {
+    final seen = <String>{..._defaultCategories};
+    for (final tx in all) {
+      if (tx.category.trim().isNotEmpty) {
+        seen.add(tx.category.trim());
+      }
+    }
+    return seen.toList();
+  }
+
+  List<TransactionItem> _applyFilters(List<TransactionItem> all) {
+    final normalizedQuery = _query.trim().toLowerCase();
+    final filtered = all.where((tx) {
+      if (_typeFilter == _TrackTypeFilter.spent && tx.type.isInflow) {
+        return false;
+      }
+      if (_typeFilter == _TrackTypeFilter.received && !tx.type.isInflow) {
+        return false;
+      }
+      if (_selectedCategory != null &&
+          tx.category.toLowerCase() != _selectedCategory!.toLowerCase()) {
+        return false;
+      }
+      if (normalizedQuery.isNotEmpty) {
+        final inTitle = tx.title.toLowerCase().contains(normalizedQuery);
+        final inCategory = tx.category.toLowerCase().contains(normalizedQuery);
+        final inNotes = tx.notes.toLowerCase().contains(normalizedQuery);
+        if (!inTitle && !inCategory && !inNotes) return false;
+      }
+      return true;
+    }).toList();
+
+    filtered.sort((a, b) => b.date.compareTo(a.date));
+    return filtered;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,14 +99,23 @@ class TrackScreen extends StatelessWidget {
     final today = BudgetDateUtils.startOfDay(now);
     final yesterday = today.subtract(const Duration(days: 1));
 
-    final sorted = provider.transactions.toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
+    final allItems = provider.transactions;
+    final categories = _availableCategories(allItems);
+    final visibleItems = _applyFilters(allItems);
 
+    var visibleReceivedPaise = 0;
+    var visibleSpentPaise = 0;
     final todayItems = <TransactionItem>[];
     final yesterdayItems = <TransactionItem>[];
     final earlierItems = <TransactionItem>[];
 
-    for (final tx in sorted) {
+    for (final tx in visibleItems) {
+      if (tx.type.isInflow) {
+        visibleReceivedPaise += tx.amountPaise;
+      } else {
+        visibleSpentPaise += tx.amountPaise;
+      }
+
       final txDay = BudgetDateUtils.startOfDay(tx.date);
       if (txDay == today) {
         todayItems.add(tx);
@@ -65,14 +151,101 @@ class TrackScreen extends StatelessWidget {
           ),
           children: [
             _SummaryBar(
-              receivedPaise: provider.totalReceivedPaise,
-              spentPaise: provider.totalSpentPaise,
+              receivedPaise: visibleReceivedPaise,
+              spentPaise: visibleSpentPaise,
+              isFiltered: _hasActiveFilters,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            if (sorted.isEmpty)
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Search title, category, or notes',
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm + 2),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    label: const Text('All'),
+                    selected: _typeFilter == _TrackTypeFilter.all,
+                    onSelected: (_) =>
+                        setState(() => _typeFilter = _TrackTypeFilter.all),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  ChoiceChip(
+                    label: const Text('Spent'),
+                    selected: _typeFilter == _TrackTypeFilter.spent,
+                    selectedColor: colors.dangerContainer,
+                    onSelected: (_) =>
+                        setState(() => _typeFilter = _TrackTypeFilter.spent),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  ChoiceChip(
+                    label: const Text('Received'),
+                    selected: _typeFilter == _TrackTypeFilter.received,
+                    selectedColor: colors.successContainer,
+                    onSelected: (_) =>
+                        setState(() => _typeFilter = _TrackTypeFilter.received),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 22,
+                    color: colors.border,
+                    margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  ),
+                  for (final category in categories) ...[
+                    FilterChip(
+                      label: Text(category),
+                      selected: _selectedCategory == category,
+                      onSelected: (selected) => setState(
+                        () => _selectedCategory = selected ? category : null,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                ],
+              ),
+            ),
+            if (_hasActiveFilters) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Text(
+                    'Showing ${visibleItems.length} of ${allItems.length} entries',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.mutedText,
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _clearFilters,
+                    child: const Text('Clear filters'),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            if (allItems.isEmpty)
               _EmptyTrackState(
                 onLoadSample: () => provider.loadSampleData(now: now),
               )
+            else if (visibleItems.isEmpty)
+              _NoMatchesState(onClearFilters: _clearFilters)
             else ...[
               if (todayItems.isNotEmpty)
                 _TransactionGroupSection(
@@ -95,18 +268,17 @@ class TrackScreen extends StatelessWidget {
                   referenceDate: now,
                   showDateInSubtitle: true,
                 ),
-              if (sorted.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  child: Center(
-                    child: Text(
-                      '${sorted.length} ${sorted.length == 1 ? 'entry' : 'entries'} saved offline',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.mutedText,
-                      ),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Center(
+                  child: Text(
+                    '${visibleItems.length} ${visibleItems.length == 1 ? 'entry' : 'entries'} shown · saved offline',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.mutedText,
                     ),
                   ),
                 ),
+              ),
             ],
           ],
         ),
@@ -119,10 +291,12 @@ class _SummaryBar extends StatelessWidget {
   const _SummaryBar({
     required this.receivedPaise,
     required this.spentPaise,
+    required this.isFiltered,
   });
 
   final int receivedPaise;
   final int spentPaise;
+  final bool isFiltered;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +316,7 @@ class _SummaryBar extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'Spent vs Received',
+                  isFiltered ? 'Filtered Summary' : 'Spent vs Received',
                   style: theme.textTheme.titleMedium,
                 ),
                 const Spacer(),
@@ -488,6 +662,41 @@ class _TransactionRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _NoMatchesState extends StatelessWidget {
+  const _NoMatchesState({required this.onClearFilters});
+
+  final VoidCallback onClearFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.budgetColors;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xxl),
+        child: Column(
+          children: [
+            Icon(Icons.search_off_rounded, size: 36, color: colors.mutedText),
+            const SizedBox(height: AppSpacing.sm),
+            Text('No matching entries', style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Try a different keyword or reset the active filters.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton(
+              onPressed: onClearFilters,
+              child: const Text('Clear filters'),
+            ),
+          ],
+        ),
       ),
     );
   }
