@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [685f825] - 2026-12-29 18:59:46 IST
+
+- **Progression**: `5e9678d` --> `d9fbc26` --> `685f825`
+- **Old Commit Hash**: `5e9678d` (changelog commit: `d9fbc26`)
+- **New Commit Hash**: `685f825`
+- **Timestamp (IST)**: `2026-12-29 18:59:46 IST`
+- **Commit Message**: `chore(release): rebuild APK and AAB with new logo`
+
+### Progression Summary
+Rebuilt release APK (53,109,951 B / 50.6 MB) and AAB (52,718,381 B / 50.3 MB) with the updated BudgetFlow logo and adaptive Android launcher icons.
+Updated apk/README.md with the exact new artifact sizes and rebuild metadata.
+Kept .apk and .aab binaries untracked locally.
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this release rebuild commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [5e9678d] - 2026-12-29 18:49:22 IST
 
 - **Progression**: `b28c705` --> `188ea5b` --> `5e9678d`
