@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ab80e00] - 2026-12-29 17:14:43 IST
+
+- **Progression**: `4b10aaf` --> `f97b726` --> `ab80e00`
+- **Old Commit Hash**: `4b10aaf` (changelog commit: `f97b726`)
+- **New Commit Hash**: `ab80e00`
+- **Timestamp (IST)**: `2026-12-29 17:14:43 IST`
+- **Commit Message**: `feat(polish): add empty states, theme toggle, and animations`
+
+### Progression Summary
+Created shared animated EmptyStateCard and adopted it across Home, Track, Goals, Split Bill, and Alerts screens.
+Added light/dark theme toggle on Alerts, RefreshIndicator pull-to-refresh across main tabs, AnimatedSwitcher/AnimatedSize transitions.
+Captured verified 1920x1200 Chrome screenshot at assets/screenshots/06-alerts-polish.png (flutter analyze: 0 issues, 2/2 tests passing).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this UI polish commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [4b10aaf] - 2026-12-29 17:10:08 IST
 
 - **Progression**: `c25c19f` --> `edb9f67` --> `4b10aaf`
