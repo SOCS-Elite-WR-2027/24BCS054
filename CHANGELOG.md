@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [eaebbe9] - 2026-12-29 16:30:29 IST
+
+- **Progression**: `3e3b587` --> `ee31bb5` --> `eaebbe9`
+- **Old Commit Hash**: `3e3b587` (changelog commit: `ee31bb5`)
+- **New Commit Hash**: `eaebbe9`
+- **Timestamp (IST)**: `2026-12-29 16:30:29 IST`
+- **Commit Message**: `feat(state): implement BudgetProvider and add entry flow`
+
+### Progression Summary
+Implemented BudgetProvider ChangeNotifier CRUD (addTransaction, updateTransaction, deleteTransaction), totals, spentTodayPaise, and safeToSpend helpers.
+Wired AddEntryScreen Save button with validation (amount > 0, category required, optional title defaulted to category) and return-to-Home callback.
+Verified flutter analyze passes with 0 issues and widget tests pass (2/2).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this state commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [3e3b587] - 2026-12-29 16:26:42 IST
 
 - **Progression**: `b53e4a4` --> `b4430fd` --> `3e3b587`
