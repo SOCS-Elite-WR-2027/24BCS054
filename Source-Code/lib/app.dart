@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -81,8 +83,10 @@ class BudgetFlowShell extends StatefulWidget {
   State<BudgetFlowShell> createState() => _BudgetFlowShellState();
 }
 
-class _BudgetFlowShellState extends State<BudgetFlowShell> {
+class _BudgetFlowShellState extends State<BudgetFlowShell>
+    with WidgetsBindingObserver {
   late int _selectedIndex = widget.initialIndex.clamp(0, 4);
+  Timer? _midnightTimer;
 
   late final List<Widget> _pages = <Widget>[
     HomeScreen(
@@ -96,6 +100,40 @@ class _BudgetFlowShellState extends State<BudgetFlowShell> {
     const GoalsScreen(),
     const AlertsScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleMidnightRefresh();
+  }
+
+  @override
+  void dispose() {
+    _midnightTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      context.read<BudgetProvider>().refreshForCalendarDay();
+      _scheduleMidnightRefresh();
+    }
+  }
+
+  void _scheduleMidnightRefresh() {
+    _midnightTimer?.cancel();
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1, 0, 0, 2);
+    final delay = nextMidnight.difference(now);
+    _midnightTimer = Timer(delay, () {
+      if (!mounted) return;
+      context.read<BudgetProvider>().refreshForCalendarDay();
+      _scheduleMidnightRefresh();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

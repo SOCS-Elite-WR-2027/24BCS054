@@ -345,11 +345,18 @@ class _DailySafeToSpendCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
-                  CurrencyUtils.formatINR(safePerDayPaise),
-                  style: BudgetFlowTheme.currencyStyle(
-                    theme.textTheme.headlineLarge?.copyWith(
-                      color: statusColor,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      CurrencyUtils.formatINR(safePerDayPaise),
+                      maxLines: 1,
+                      style: BudgetFlowTheme.currencyStyle(
+                        theme.textTheme.headlineLarge?.copyWith(
+                          color: statusColor,
+                        ),
+                      ),
                     ),
                   ),
                 ),

@@ -18,6 +18,7 @@ class BudgetProvider extends ChangeNotifier {
     StorageService? storageService,
     DateTime? cycleEndDate,
   })  : _storage = storageService ?? StorageService(),
+        _hasCustomCycleEnd = cycleEndDate != null,
         _cycleEndDate = cycleEndDate ?? _defaultCycleEnd(DateTime.now());
 
   final StorageService _storage;
@@ -27,6 +28,8 @@ class BudgetProvider extends ChangeNotifier {
   final Set<String> _dismissedAlertIds = <String>{};
 
   DateTime _cycleEndDate;
+  bool _hasCustomCycleEnd;
+  DateTime _lastObservedDay = BudgetDateUtils.startOfDay(DateTime.now());
   ThemeMode _themeMode = ThemeMode.system;
   int _lowBalanceThresholdPaise = 50000; // ₹500
   bool _alertsEnabled = true;
@@ -35,6 +38,7 @@ class BudgetProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool _hasLoaded = false;
   String? _storageError;
+  Future<void> _writeQueue = Future<void>.value();
 
   List<TransactionItem> get transactions => List.unmodifiable(_transactions);
   List<StashGoal> get stashes => List.unmodifiable(_stashes);
@@ -73,8 +77,10 @@ class BudgetProvider extends ChangeNotifier {
       ..addAll(snapshot.dismissedAlertIds);
 
     _themeMode = snapshot.settings.themeMode;
+    _hasCustomCycleEnd = snapshot.settings.cycleEndDate != null;
     _cycleEndDate =
         snapshot.settings.cycleEndDate ?? _defaultCycleEnd(DateTime.now());
+    _lastObservedDay = BudgetDateUtils.startOfDay(DateTime.now());
     _lowBalanceThresholdPaise = snapshot.settings.lowBalanceThresholdPaise;
     _alertsEnabled = snapshot.settings.alertsEnabled;
 
@@ -578,7 +584,20 @@ class BudgetProvider extends ChangeNotifier {
     unawaited(_persistSettings());
   }
 
+  /// Recomputes date-dependent state when the local calendar day rolls over
+  /// (e.g., midnight while open or app resumed the next morning).
+  void refreshForCalendarDay({DateTime? now}) {
+    final today = BudgetDateUtils.startOfDay(now ?? DateTime.now());
+    if (today == _lastObservedDay) return;
+    _lastObservedDay = today;
+    if (!_hasCustomCycleEnd && _cycleEndDate.isBefore(today)) {
+      _cycleEndDate = _defaultCycleEnd(today);
+    }
+    notifyListeners();
+  }
+
   void setCycleEndDate(DateTime date) {
+    _hasCustomCycleEnd = true;
     _cycleEndDate = BudgetDateUtils.startOfDay(date);
     notifyListeners();
     unawaited(_persistSettings());
@@ -611,24 +630,44 @@ class BudgetProvider extends ChangeNotifier {
         alertsEnabled: _alertsEnabled,
       );
 
-  Future<void> _persistTransactions() async {
-    final ok = await _storage.saveTransactions(_transactions);
-    _recordWriteOutcome(ok, 'transactions');
+  Future<void> _enqueueWrite(Future<bool> Function() action, String label) {
+    _writeQueue = _writeQueue.catchError((_) {}).then((_) async {
+      final ok = await action();
+      _recordWriteOutcome(ok, label);
+    });
+    return _writeQueue;
   }
 
-  Future<void> _persistStashes() async {
-    final ok = await _storage.saveStashes(_stashes);
-    _recordWriteOutcome(ok, 'savings stashes');
+  Future<void> _persistTransactions() {
+    final snapshot = List<TransactionItem>.of(_transactions);
+    return _enqueueWrite(
+      () => _storage.saveTransactions(snapshot),
+      'transactions',
+    );
   }
 
-  Future<void> _persistSplits() async {
-    final ok = await _storage.saveSplits(_splits);
-    _recordWriteOutcome(ok, 'split bills');
+  Future<void> _persistStashes() {
+    final snapshot = List<StashGoal>.of(_stashes);
+    return _enqueueWrite(
+      () => _storage.saveStashes(snapshot),
+      'savings stashes',
+    );
   }
 
-  Future<void> _persistSettings() async {
-    final ok = await _storage.saveSettings(_currentSettings);
-    _recordWriteOutcome(ok, 'settings');
+  Future<void> _persistSplits() {
+    final snapshot = List<SplitBill>.of(_splits);
+    return _enqueueWrite(
+      () => _storage.saveSplits(snapshot),
+      'split bills',
+    );
+  }
+
+  Future<void> _persistSettings() {
+    final snapshot = _currentSettings;
+    return _enqueueWrite(
+      () => _storage.saveSettings(snapshot),
+      'settings',
+    );
   }
 
   Future<void> _persistAllCollections() async {

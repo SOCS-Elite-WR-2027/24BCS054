@@ -345,6 +345,8 @@ class _StashGoalCard extends StatelessWidget {
                     children: [
                       Text(
                         stash.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium,
                       ),
                       if (stash.deadline != null)
@@ -416,25 +418,33 @@ class _StashGoalCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
-                Text(
-                  CurrencyUtils.formatINR(stash.savedPaise),
-                  style: BudgetFlowTheme.currencyStyle(
-                    theme.textTheme.titleLarge?.copyWith(
-                      color: accent,
-                      fontWeight: FontWeight.w800,
-                    ),
+                Expanded(
+                  child: Wrap(
+                    spacing: AppSpacing.xs + 2,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        CurrencyUtils.formatINR(stash.savedPaise),
+                        style: BudgetFlowTheme.currencyStyle(
+                          theme.textTheme.titleLarge?.copyWith(
+                            color: accent,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '/ ${CurrencyUtils.formatINR(stash.targetPaise)}',
+                        style: BudgetFlowTheme.currencyStyle(
+                          theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.mutedText,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.xs + 2),
-                Text(
-                  '/ ${CurrencyUtils.formatINR(stash.targetPaise)}',
-                  style: BudgetFlowTheme.currencyStyle(
-                    theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.mutedText,
-                    ),
-                  ),
-                ),
-                const Spacer(),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
                   stash.isCompleted
                       ? 'Saved in full'
@@ -512,6 +522,7 @@ class _AdjustStashSheetState extends State<_AdjustStashSheet> {
   static const List<int> _quickRupees = <int>[100, 250, 500, 1000];
   final TextEditingController _amountController = TextEditingController();
   String? _error;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -520,6 +531,7 @@ class _AdjustStashSheetState extends State<_AdjustStashSheet> {
   }
 
   void _apply() {
+    if (_isSaving) return;
     final amountPaise =
         CurrencyUtils.parseRupeesToPaise(_amountController.text) ?? 0;
     if (amountPaise <= 0) {
@@ -534,14 +546,23 @@ class _AdjustStashSheetState extends State<_AdjustStashSheet> {
       return;
     }
 
+    setState(() {
+      _isSaving = true;
+      _error = null;
+    });
+
     final delta = widget.isDeposit ? amountPaise : -amountPaise;
     final ok =
         context.read<BudgetProvider>().adjustStashBalance(widget.stash.id, delta);
     if (!ok) {
-      setState(() => _error = 'Could not update this stash. Please retry.');
+      setState(() {
+        _isSaving = false;
+        _error = 'Could not update this stash. Please retry.';
+      });
       return;
     }
 
+    if (!mounted) return;
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -626,6 +647,7 @@ class _AdjustStashSheetState extends State<_AdjustStashSheet> {
               icon: widget.isDeposit
                   ? Icons.add_rounded
                   : Icons.remove_rounded,
+              isBusy: _isSaving,
               onPressed: _apply,
             ),
           ),

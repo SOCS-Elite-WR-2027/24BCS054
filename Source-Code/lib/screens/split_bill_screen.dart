@@ -767,6 +767,8 @@ class _SavedSplitCard extends StatelessWidget {
                     children: [
                       Text(
                         bill.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 2),

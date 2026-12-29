@@ -95,14 +95,19 @@ class BalanceCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text(
-              CurrencyUtils.formatINR(totalCashPaise),
-              style: BudgetFlowTheme.currencyStyle(
-                theme.textTheme.displaySmall?.copyWith(
-                  color: Colors.white,
-                  fontSize: 38,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.8,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                CurrencyUtils.formatINR(totalCashPaise),
+                maxLines: 1,
+                style: BudgetFlowTheme.currencyStyle(
+                  theme.textTheme.displaySmall?.copyWith(
+                    color: Colors.white,
+                    fontSize: 38,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.8,
+                  ),
                 ),
               ),
             ),
