@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4b10aaf] - 2026-12-29 17:10:08 IST
+
+- **Progression**: `c25c19f` --> `edb9f67` --> `4b10aaf`
+- **Old Commit Hash**: `c25c19f` (changelog commit: `edb9f67`)
+- **New Commit Hash**: `4b10aaf`
+- **Timestamp (IST)**: `2026-12-29 17:10:08 IST`
+- **Commit Message**: `feat(alerts): add smart spending and IOU alerts screen`
+
+### Progression Summary
+Added SmartAlert model and offline rule-based alerts engine in BudgetProvider (low daily safe, low cash, high category, pending IOUs, stash milestones).
+Built AlertsScreen with unread/dismissed filters, alerts toggle, Mark read/Restore actions, and unread Badge.count on Alerts nav tab.
+Verified flutter analyze passes with 0 issues and widget tests pass (2/2).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this Alerts commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [c25c19f] - 2026-12-29 17:07:39 IST
 
 - **Progression**: `072c3ce` --> `5535b33` --> `c25c19f`
