@@ -47,16 +47,20 @@ class _StartupLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = context.budgetColors;
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.account_balance_wallet_rounded,
-              size: 44,
-              color: colors.primary,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset(
+                'assets/logo/budgetflow_logo.png',
+                width: 76,
+                height: 76,
+                fit: BoxFit.cover,
+                semanticLabel: 'BudgetFlow logo',
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             Text('BudgetFlow', style: theme.textTheme.titleLarge),

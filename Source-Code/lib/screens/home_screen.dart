@@ -197,6 +197,17 @@ class _DashboardHeader extends StatelessWidget {
 
     return Row(
       children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset(
+            'assets/logo/budgetflow_logo.png',
+            width: 42,
+            height: 42,
+            fit: BoxFit.cover,
+            semanticLabel: 'BudgetFlow logo',
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,11 +227,14 @@ class _DashboardHeader extends StatelessWidget {
                     color: colors.mutedText,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    'Hey there · $dateLabel',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.mutedText,
-                      fontWeight: FontWeight.w500,
+                  Flexible(
+                    child: Text(
+                      'Hey there · $dateLabel',
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.mutedText,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
