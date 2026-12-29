@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b53e4a4] - 2026-12-29 16:22:45 IST
+
+- **Progression**: `09a128b` --> `4743402` --> `b53e4a4`
+- **Old Commit Hash**: `09a128b` (changelog commit: `4743402`)
+- **New Commit Hash**: `b53e4a4`
+- **Timestamp (IST)**: `2026-12-29 16:22:45 IST`
+- **Commit Message**: `feat(ui): add Home dashboard with balance and safe-to-spend`
+
+### Progression Summary
+Built gradient BalanceCard displaying Total Cash Available (INR) and Received/Spent/Stashed pills.
+Implemented HomeScreen with header, today's date, theme toggle, Daily Safe-to-Spend card, Quick Actions (Add Spent, Add Received, Split Bill), and empty-state demo preview.
+Captured verified 1920x1200 Chrome screenshot at assets/screenshots/01-home-dashboard.png (flutter analyze: 0 issues, 2/2 tests passing).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this dashboard commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [09a128b] - 2026-12-29 16:16:40 IST
 
 - **Progression**: `5427f2b` --> `e332268` --> `09a128b`
