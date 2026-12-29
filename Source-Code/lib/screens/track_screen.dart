@@ -7,6 +7,7 @@ import '../providers/budget_provider.dart';
 import '../theme/theme.dart';
 import '../utils/currency_utils.dart';
 import '../utils/date_utils.dart';
+import 'add_entry_screen.dart';
 
 enum _TrackTypeFilter { all, spent, received }
 
@@ -561,6 +562,60 @@ class _TransactionRow extends StatelessWidget {
     }
   }
 
+  Future<bool> _confirmDelete(BuildContext context) async {
+    final colors = context.budgetColors;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete entry?'),
+        content: Text(
+          'Remove "${item.title}" (${CurrencyUtils.formatINR(item.amountPaise)}) from your history?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.danger,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
+  void _deleteWithUndo(BuildContext context) {
+    final provider = context.read<BudgetProvider>();
+    final removed = provider.deleteTransaction(item.id);
+    if (removed == null) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Deleted "${removed.title}"'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => provider.addTransaction(removed),
+          ),
+        ),
+      );
+  }
+
+  void _openEdit(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<TransactionItem>(
+        builder: (_) => AddEntryScreen(initialItem: item),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -575,93 +630,126 @@ class _TransactionRow extends StatelessWidget {
           )
         : null;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+    return Dismissible(
+      key: ValueKey<String>('tx_${item.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: AppSpacing.xl),
+        color: colors.dangerContainer,
+        child: Icon(Icons.delete_outline_rounded, color: colors.danger),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: container,
-              borderRadius: AppRadii.input,
-            ),
-            child: Icon(
-              _categoryIcon(item.category),
-              color: accent,
-              size: 20,
-            ),
+      confirmDismiss: (_) => _confirmDelete(context),
+      onDismissed: (_) => _deleteWithUndo(context),
+      child: InkWell(
+        onTap: () => _openEdit(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: container,
+                  borderRadius: AppRadii.input,
                 ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: 2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                child: Icon(
+                  _categoryIcon(item.category),
+                  color: accent,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.cardMuted,
-                        borderRadius: AppRadii.chip,
-                      ),
-                      child: Text(
-                        item.category,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.text,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 11,
-                        ),
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (dateText != null)
-                      Text(
-                        dateText,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    if (item.notes.isNotEmpty)
-                      Text(
-                        item.notes,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.mutedText,
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.cardMuted,
+                            borderRadius: AppRadii.chip,
+                          ),
+                          child: Text(
+                            item.category,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.text,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 11,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (dateText != null)
+                          Text(
+                            dateText,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        if (item.notes.isNotEmpty)
+                          Text(
+                            item.notes,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.mutedText,
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            CurrencyUtils.formatINR(item.signedAmountPaise, showPlusSign: true),
-            style: BudgetFlowTheme.currencyStyle(
-              theme.textTheme.titleMedium?.copyWith(
-                color: accent,
-                fontWeight: FontWeight.w700,
               ),
-            ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                CurrencyUtils.formatINR(
+                  item.signedAmountPaise,
+                  showPlusSign: true,
+                ),
+                style: BudgetFlowTheme.currencyStyle(
+                  theme.textTheme.titleMedium?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Delete entry',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  size: 18,
+                  color: colors.mutedText,
+                ),
+                onPressed: () async {
+                  final ok = await _confirmDelete(context);
+                  if (ok && context.mounted) {
+                    _deleteWithUndo(context);
+                  }
+                },
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
