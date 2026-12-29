@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5427f2b] - 2026-12-29 16:12:49 IST
+
+- **Progression**: `f0fbb92` --> `2d6a4f7` --> `5427f2b`
+- **Old Commit Hash**: `f0fbb92` (changelog commit: `2d6a4f7`)
+- **New Commit Hash**: `5427f2b`
+- **Timestamp (IST)**: `2026-12-29 16:12:49 IST`
+- **Commit Message**: `feat(utils): add INR currency and date helpers`
+
+### Progression Summary
+Implemented pure INR formatting and safe half-up rounding helpers in lib/utils/currency_utils.dart (formatINR, roundToPaise, parseRupeesToPaise).
+Implemented pure local-calendar date helpers in lib/utils/date_utils.dart (startOfDay, daysLeftInMonth, formatShortDate, isToday, friendlyDayLabel).
+Verified flutter analyze passes with 0 issues and widget tests pass (2/2).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this utilities commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [f0fbb92] - 2026-12-29 16:09:42 IST
 
 - **Progression**: `0c9377b` --> `bc566de` --> `f0fbb92`
