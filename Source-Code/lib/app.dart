@@ -49,12 +49,15 @@ class BudgetFlowShell extends StatefulWidget {
 class _BudgetFlowShellState extends State<BudgetFlowShell> {
   late int _selectedIndex = widget.initialIndex.clamp(0, 4);
 
-  static const List<Widget> _pages = <Widget>[
-    HomeScreen(),
-    TrackScreen(),
-    AddEntryScreen(),
-    GoalsScreen(),
-    AlertsScreen(),
+  late final List<Widget> _pages = <Widget>[
+    HomeScreen(
+      onNavigateToAdd: () => setState(() => _selectedIndex = 2),
+      onNavigateToTrack: () => setState(() => _selectedIndex = 1),
+    ),
+    const TrackScreen(),
+    const AddEntryScreen(),
+    const GoalsScreen(),
+    const AlertsScreen(),
   ];
 
   @override
