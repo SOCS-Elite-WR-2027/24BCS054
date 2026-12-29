@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f0fbb92] - 2026-12-29 16:09:42 IST
+
+- **Progression**: `0c9377b` --> `bc566de` --> `f0fbb92`
+- **Old Commit Hash**: `0c9377b` (changelog commit: `bc566de`)
+- **New Commit Hash**: `f0fbb92`
+- **Timestamp (IST)**: `2026-12-29 16:09:42 IST`
+- **Commit Message**: `feat(nav): add app shell and bottom navigation bar`
+
+### Progression Summary
+Added provider 6.1.6 and wired main.dart with MultiProvider and ChangeNotifierProvider<BudgetProvider>.
+Replaced template app.dart with BudgetFlowApp and BudgetFlowShell (Material 3 light/dark themes, 5-tab NavigationBar, /split-bill route).
+Updated widget_test.dart to cover all 5 tabs and Split Bill route navigation (2/2 passing, 0 analyze issues).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this navigation commit.
+Only verified metadata from the existing log directory is reported here.
+
+---
+
 ## [0c9377b] - 2026-12-29 16:05:59 IST
 
 - **Progression**: `a8846de` --> `7ec3ea1` --> `0c9377b`
