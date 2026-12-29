@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [47b2aff] - 2026-12-29 21:07:59 IST
+
+- **Progression**: `2b2ab93` --> `b2b4dda` --> `47b2aff`
+- **Old Commit Hash**: `2b2ab93` (changelog commit: `b2b4dda`)
+- **New Commit Hash**: `47b2aff`
+- **Timestamp (IST)**: `2026-12-29 21:07:59 IST`
+- **Commit Message**: `fix(android): update launcher icons with BF logo and rebuild APK/AAB`
+
+### Progression Summary
+Synced the custom 2048x2048 BF BudgetFlow logo to both Source-Code/assets/logo/ and assets/logo/.
+Updated adaptive Android and Web background/theme color to #0F172A and regenerated all launcher icons via flutter_launcher_icons.
+Rebuilt apk/budgetflow-1.0.0.apk (56,121,195 B / 53.5 MB) and apk/budgetflow-1.0.0.aab (55,261,333 B / 52.7 MB) with BudgetFlow label and com.example.budgetflow ID.
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this BF logo rebuild commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [2b2ab93] - 2026-12-29 20:54:41 IST
 
 - **Progression**: `b75edd5` --> `f9b2a72` --> `2b2ab93`
