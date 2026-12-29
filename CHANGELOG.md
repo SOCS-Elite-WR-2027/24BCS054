@@ -1,0 +1,109 @@
+# Changelog
+
+All notable commit-by-commit progressions for this project are documented in this file (most recent first).
+
+---
+
+## [bebe352] - 2026-12-29 15:58:01 IST
+
+- **Progression**: `None (Initial Commit)` --> `bebe352`
+- **Old Commit Hash**: `None (Initial Commit)`
+- **New Commit Hash**: `bebe352`
+- **Timestamp (IST)**: `2026-12-29 15:58:01 IST`
+- **Commit Message**: `docs(plan): add BudgetFlow implementation plan`
+
+### Progression Summary
+Copied template layout (Source-Code, setup, assets, apk, config) into D:\BudgetFlow on branch budgetflow.
+Added IMPLEMENTATION_PLAN.md detailing BudgetFlow screens, 5-tab nav, integer-paise offline model, M1-M6 milestones, screenshots, tests, and risks.
+Excluded nested test-application/.git, keylogger binaries/logs, and android/local.properties from version control.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-29__15-52-40.log (460 B) covers this session between 15:52:40 and 15:53:21 IST.
+It records copy/paste and backspace shortcuts between Microsoft Edge and VS Code (BudgetFlow).
+This aligns with pasting the plan approval and instructions into the assistant chat.
+
+---
+
+## [e30188f] - 2026-12-29 12:09:10 IST
+
+- **Progression**: `66c7859` --> `d0e0a08` --> `e30188f`
+- **Old Commit Hash**: `d0e0a08`
+- **New Commit Hash**: `e30188f`
+- **Timestamp (IST)**: `2026-12-29 12:09:10 IST`
+- **Commit Message**: `feat(ui): add app shell and navigation`
+
+### Progression Summary
+Created the Flutter Android and web scaffold for the RainWater Calculator.
+Added a Material 3 app shell with bottom navigation and light/dark theme foundations.
+Captured the first working dashboard state and added a navigation widget test.
+
+### Keylogger Report
+No keylogger log file is currently available in setup/keylogger/Windows/logs/.
+No keylogger activity could be compared with this M1 app-shell checkpoint.
+The keylogger remains source-only and is not being reported as running or logging.
+
+---
+
+## [66c7859] - 2026-12-29 12:09:10 IST
+
+- **Progression**: `050b375` --> `66c7859`
+- **Old Commit Hash**: `050b375`
+- **New Commit Hash**: `66c7859`
+- **Timestamp (IST)**: `2026-12-29 12:09:10 IST`
+- **Commit Message**: `docs: add RainWater Calculator implementation plan`
+
+### Progression Summary
+Defined the RainWater Calculator goal, screens, navigation, and offline persistence model.
+Added milestones for the app shell, calculator, history, dashboard, guide, settings, and verification.
+Recorded the target six screenshots and identified Flutter SDK and Android toolchain as setup risks.
+
+### Keylogger Report
+No keylogger log file is currently available in setup/keylogger/Windows/logs/.
+No keylogger activity could be compared with this documentation-only checkpoint.
+The keylogger remains source-only and is not being reported as running or logging.
+
+---
+
+## [a2b4a70] - 2026-12-10 23:51:22 IST
+
+- **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
+- **Old Commit Hash**: `a46535e`
+- **New Commit Hash**: `a2b4a70`
+- **Timestamp (IST)**: `2026-12-10 23:51:22 IST`
+- **Commit Message**: `chore(template): single-copy agent layout and 5-step build prompt`
+
+### Progression Summary
+Removed the duplicate root .agents/, keylogger/ and .opencode/commands copies so setup/ is the single home for the agent.
+Added a root opencode.json that registers the nested skill, loads setup/AGENTS.md and defines /commit from setup/COMMIT_COMMAND.md.
+Renamed the app folder SRC/ to Source-Code/ and rewrote PROMPT.md as a five-step build plan with commit checkpoints, screenshots, APK and AAB output.
+Deleted the 53.63 MB apk/app-release.apk artifact and repointed setup docs, SKILL.md and update_changelog.py to setup/ paths.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-10__22-20-26.log (6.8 KB) covers this session in VS Code on application-02.
+It records the OpenCode chat asking which files matter, the request to stop duplicating the agent, and the SRC to Source-Code rename.
+It also shows edits to PROMPT.md, README.md and COMMIT_COMMAND.md, plus typing /commit.
+A newer log, 2026-12-10__23-00-00.log, is empty, and no root keylogger/ logs exist because that folder was removed.
+
+---
+
+## [a46535e] - 2026-12-10 22:34:40 IST
+
+- **Progression**: `None (Initial Commit)` --> `a46535e`
+- **Old Commit Hash**: `None (Initial Commit)`
+- **New Commit Hash**: `a46535e`
+- **Timestamp (IST)**: `2026-12-10 22:34:40 IST`
+- **Commit Message**: `first commit on the opencode`
+
+### Progression Summary
+Added the commit-progression-changelog-builder skill and the /commit slash command.
+Documented the mandatory two-commit changelog workflow in AGENTS.md and PROMPT.md.
+Promoted the keylogger to keylogger/ with logs/.gitkeep tracked and binaries/logs ignored.
+Captured the initial project template (docs, assets, APK) in the repository's first commit.
+
+### Keylogger Report
+keylogger/Windows/logs/ contains only .gitkeep; no promoted-keylogger .log exists for this session.
+The active keylogger is klog_main.exe (pid 11636) running from setup/keylogger/Windows/, writing to setup logs.
+Its newest log, 2026-12-10__22-20-26.log, records the VS Code edits and git add/commit typing behind this commit.
+No root-path keylog matched this commit; start the promoted keylogger/Windows copy to populate that folder.
+
+---
