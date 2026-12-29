@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b28c705] - 2026-12-29 17:29:22 IST
+
+- **Progression**: `d2f4508` --> `2fd83bc` --> `b28c705`
+- **Old Commit Hash**: `d2f4508` (changelog commit: `2fd83bc`)
+- **New Commit Hash**: `b28c705`
+- **Timestamp (IST)**: `2026-12-29 17:29:22 IST`
+- **Commit Message**: `chore(release): finalize BudgetFlow release documentation`
+
+### Progression Summary
+Updated apk/README.md with exact release build paths, sizes (APK 51,895,199 B / AAB 51,484,003 B), and rebuild commands.
+Recorded kotlin.incremental=false in Source-Code/android/gradle.properties to resolve Windows Kotlin cache lock during release builds.
+Excluded .apk and .aab binary artifacts from Git tracking.
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this release docs commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [d2f4508] - 2026-12-29 17:20:11 IST
 
 - **Progression**: `3647d09` --> `f4311b6` --> `d2f4508`
