@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2b2ab93] - 2026-12-29 20:54:41 IST
+
+- **Progression**: `b75edd5` --> `f9b2a72` --> `2b2ab93`
+- **Old Commit Hash**: `b75edd5` (changelog commit: `f9b2a72`)
+- **New Commit Hash**: `2b2ab93`
+- **Timestamp (IST)**: `2026-12-29 20:54:41 IST`
+- **Commit Message**: `fix(android): rename app label to BudgetFlow and rebuild APK/AAB`
+
+### Progression Summary
+Renamed Android label to BudgetFlow, updated applicationId and namespace to com.example.budgetflow, and moved MainActivity.kt accordingly.
+Regenerated Android and Web launcher icons with flutter_launcher_icons and verified merged release manifest.
+Rebuilt and updated apk/budgetflow-1.0.0.apk (53,109,943 B / 50.6 MB), apk/budgetflow-1.0.0.aab (52,719,095 B / 50.3 MB), and apk/README.md.
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this Android rename commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [b75edd5] - 2026-12-29 19:21:45 IST
 
 - **Progression**: `8ee7218` --> `b75edd5`
