@@ -122,6 +122,40 @@ class BudgetProvider extends ChangeNotifier {
     return total;
   }
 
+  /// Total unsettled paise that friends owe the user across split bills.
+  int get owedToMePaise {
+    var total = 0;
+    for (final bill in _splits) {
+      if (!bill.paidByMe || bill.settled) continue;
+      for (final p in bill.participants) {
+        if (!p.isPayer && !p.isSettled) total += p.sharePaise;
+      }
+    }
+    return total;
+  }
+
+  /// Total unsettled paise the user owes others across split bills.
+  int get iOwePaise {
+    var total = 0;
+    for (final bill in _splits) {
+      if (bill.paidByMe || bill.settled) continue;
+      for (final p in bill.participants) {
+        if (!p.isPayer && !p.isSettled && p.name.toLowerCase() == 'you') {
+          total += p.sharePaise;
+        }
+      }
+    }
+    return total;
+  }
+
+  /// Count of split bills with at least one unsettled non-payer share.
+  int get pendingSplitCount =>
+      _splits.where((b) => !b.isFullySettled).length;
+
+  /// Count of fully settled split bills.
+  int get settledSplitCount =>
+      _splits.where((b) => b.isFullySettled).length;
+
   /// Sum of `spent` entries dated today (local calendar day) in paise.
   int spentTodayPaise({DateTime? now}) {
     final ref = now ?? DateTime.now();
@@ -234,6 +268,57 @@ class BudgetProvider extends ChangeNotifier {
   /// Deletes a split bill by [id] and persists locally.
   void deleteSplitBill(String id) {
     _splits.removeWhere((b) => b.id == id);
+    notifyListeners();
+    unawaited(_persistSplits());
+  }
+
+  /// Toggles an entire split bill between settled and pending and persists.
+  void toggleSplitBillSettled(String billId) {
+    final index = _splits.indexWhere((b) => b.id == billId);
+    if (index == -1) return;
+    final bill = _splits[index];
+    final markSettled = !bill.isFullySettled;
+    final now = DateTime.now();
+
+    final updatedParticipants = bill.participants.map((p) {
+      if (p.isPayer) return p;
+      return p.copyWith(
+        isSettled: markSettled,
+        settledAt: markSettled ? now : null,
+        clearSettledAt: !markSettled,
+      );
+    }).toList();
+
+    _splits[index] = bill.copyWith(
+      participants: updatedParticipants,
+      settled: markSettled,
+    );
+    notifyListeners();
+    unawaited(_persistSplits());
+  }
+
+  /// Toggles one non-payer participant's IOU settlement state and persists.
+  void toggleParticipantSettled(String billId, String participantId) {
+    final index = _splits.indexWhere((b) => b.id == billId);
+    if (index == -1) return;
+    final bill = _splits[index];
+    final now = DateTime.now();
+
+    final updatedParticipants = bill.participants.map((p) {
+      if (p.id != participantId || p.isPayer) return p;
+      final nextSettled = !p.isSettled;
+      return p.copyWith(
+        isSettled: nextSettled,
+        settledAt: nextSettled ? now : null,
+        clearSettledAt: !nextSettled,
+      );
+    }).toList();
+
+    final allDone = updatedParticipants.every((p) => p.isPayer || p.isSettled);
+    _splits[index] = bill.copyWith(
+      participants: updatedParticipants,
+      settled: allDone,
+    );
     notifyListeners();
     unawaited(_persistSplits());
   }

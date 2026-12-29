@@ -9,8 +9,9 @@ import '../utils/date_utils.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_input.dart';
 
-/// Shared-expense calculator screen allowing students to divide a bill equally
-/// with exact integer-paise remainder distribution and view saved splits.
+enum _SplitFilter { all, pending, settled }
+
+/// Shared-expense calculator and IOU tracker screen connected to [BudgetProvider].
 class SplitBillScreen extends StatefulWidget {
   const SplitBillScreen({super.key});
 
@@ -29,6 +30,8 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
 
   bool _paidByMe = true;
   bool _isSaving = false;
+  bool _showCalculator = true;
+  _SplitFilter _filter = _SplitFilter.all;
   String? _validationError;
 
   @override
@@ -85,13 +88,18 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
     if (_isSaving) return;
     final totalPaise = _totalPaise;
     if (totalPaise <= 0) {
-      setState(() => _validationError = 'Enter a total amount greater than ₹0.');
+      setState(
+        () => _validationError = 'Enter a total amount greater than ₹0.',
+      );
       return;
     }
 
     final title = _titleController.text.trim();
-    final payerName =
-        _paidByMe ? 'You' : (_payerController.text.trim().isEmpty ? 'Friend' : _payerController.text.trim());
+    final payerName = _paidByMe
+        ? 'You'
+        : (_payerController.text.trim().isEmpty
+            ? 'Friend'
+            : _payerController.text.trim());
     final shares = SplitBill.equalSharesPaise(totalPaise, _participantCount);
     final now = DateTime.now();
 
@@ -114,7 +122,6 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
       );
     }
 
-    // Ensure at least one payer is marked when names didn't match.
     if (!participants.any((p) => p.isPayer) && participants.isNotEmpty) {
       final idx = _paidByMe ? 0 : 1.clamp(0, participants.length - 1);
       participants[idx] = participants[idx].copyWith(
@@ -160,6 +167,16 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
     });
   }
 
+  List<SplitBill> _filteredSplits(List<SplitBill> all) {
+    final items = all.where((b) {
+      if (_filter == _SplitFilter.pending) return !b.isFullySettled;
+      if (_filter == _SplitFilter.settled) return b.isFullySettled;
+      return true;
+    }).toList();
+    items.sort((a, b) => b.date.compareTo(a.date));
+    return items;
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<BudgetProvider>();
@@ -170,10 +187,26 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
     final sumPaise = shares.fold<int>(0, (acc, v) => acc + v);
     final hasRemainder =
         totalPaise > 0 && (totalPaise % _participantCount) != 0;
-    final savedSplits = provider.splits;
+
+    final allSplits = provider.splits;
+    final visibleSplits = _filteredSplits(allSplits);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Split Bill & IOUs')),
+      appBar: AppBar(
+        title: const Text('Split Bill & IOUs'),
+        actions: [
+          IconButton(
+            tooltip: _showCalculator ? 'Hide calculator' : 'New split bill',
+            icon: Icon(
+              _showCalculator
+                  ? Icons.expand_less_rounded
+                  : Icons.add_circle_outline_rounded,
+            ),
+            onPressed: () =>
+                setState(() => _showCalculator = !_showCalculator),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -183,216 +216,58 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
             AppSpacing.xxl,
           ),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(AppSpacing.sm),
-                          decoration: BoxDecoration(
-                            color: colors.stashContainer,
-                            borderRadius: AppRadii.input,
-                          ),
-                          child: Icon(
-                            Icons.calculate_outlined,
-                            color: colors.stashAccent,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Text(
-                          'Equal Split Calculator',
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    AppTextInput(
-                      label: 'Bill title',
-                      controller: _titleController,
-                      hintText: 'e.g., Hostel Pizza Night',
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    AppTextInput(
-                      label: 'Total amount (₹)',
-                      controller: _amountController,
-                      hintText: 'e.g., 750',
-                      prefixText: '₹ ',
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      onChanged: (_) => setState(() => _validationError = null),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Paid by me'),
-                      subtitle: Text(
-                        _paidByMe
-                            ? 'Friends owe you their share'
-                            : 'Someone else paid this bill',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      value: _paidByMe,
-                      onChanged: (value) => setState(() => _paidByMe = value),
-                    ),
-                    if (!_paidByMe) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      AppTextInput(
-                        label: 'Who paid?',
-                        controller: _payerController,
-                        hintText: 'e.g., Rohan',
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        Text(
-                          'Participants',
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const Spacer(),
-                        IconButton.outlined(
-                          tooltip: 'Remove participant',
-                          onPressed: _participantCount > _minParticipants
-                              ? () => _changeCount(-1)
-                              : null,
-                          icon: const Icon(Icons.remove_rounded, size: 18),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                          ),
-                          child: Text(
-                            '$_participantCount',
-                            style: BudgetFlowTheme.currencyStyle(
-                              theme.textTheme.titleLarge,
-                            ),
-                          ),
-                        ),
-                        IconButton.outlined(
-                          tooltip: 'Add participant',
-                          onPressed: _participantCount < _maxParticipants
-                              ? () => _changeCount(1)
-                              : null,
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    for (var i = 0; i < _participantCount; i++) ...[
-                      if (i > 0) const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _nameControllers[i],
-                              onChanged: (_) => setState(() {}),
-                              decoration: InputDecoration(
-                                labelText: i == 0 ? 'Person 1 (You)' : 'Friend $i',
-                                isDense: true,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Container(
-                            constraints: const BoxConstraints(minWidth: 94),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.sm + 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: totalPaise > 0
-                                  ? colors.stashContainer
-                                  : colors.cardMuted,
-                              borderRadius: AppRadii.input,
-                            ),
-                            child: Text(
-                              CurrencyUtils.formatINR(
-                                shares[i],
-                                showDecimals: hasRemainder,
-                              ),
-                              textAlign: TextAlign.right,
-                              style: BudgetFlowTheme.currencyStyle(
-                                theme.textTheme.labelLarge?.copyWith(
-                                  color: totalPaise > 0
-                                      ? colors.stashAccent
-                                      : colors.mutedText,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    if (_validationError != null) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        _validationError!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.danger,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    if (totalPaise > 0) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: colors.successContainer,
-                          borderRadius: AppRadii.input,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.verified_outlined,
-                              size: 18,
-                              color: colors.success,
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Text(
-                                hasRemainder
-                                    ? 'Exact split verified: ${CurrencyUtils.formatINR(sumPaise, showDecimals: true)} (+₹0.01 remainder adjusted)'
-                                    : 'Exact split: ${CurrencyUtils.formatINR(shares.first)} each · total ${CurrencyUtils.formatINR(sumPaise)}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colors.success,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.lg),
-                    SizedBox(
-                      width: double.infinity,
-                      child: AppButton(
-                        label: 'Save Split Bill',
-                        icon: Icons.group_add_outlined,
-                        isBusy: _isSaving,
-                        onPressed: _handleSaveSplit,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            _IouSummaryCard(
+              owedToMePaise: provider.owedToMePaise,
+              iOwePaise: provider.iOwePaise,
+              pendingCount: provider.pendingSplitCount,
+              settledCount: provider.settledSplitCount,
             ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'Saved Split Bills (${savedSplits.length})',
-              style: theme.textTheme.titleMedium,
+            const SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Text(
+                  'IOU Tracker',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const Spacer(),
+                Text(
+                  '${allSplits.length} total',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            if (savedSplits.isEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    label: Text('All (${allSplits.length})'),
+                    selected: _filter == _SplitFilter.all,
+                    onSelected: (_) =>
+                        setState(() => _filter = _SplitFilter.all),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  ChoiceChip(
+                    label: Text('Pending (${provider.pendingSplitCount})'),
+                    selected: _filter == _SplitFilter.pending,
+                    selectedColor: colors.warningContainer,
+                    onSelected: (_) =>
+                        setState(() => _filter = _SplitFilter.pending),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  ChoiceChip(
+                    label: Text('Settled (${provider.settledSplitCount})'),
+                    selected: _filter == _SplitFilter.settled,
+                    selectedColor: colors.successContainer,
+                    onSelected: (_) =>
+                        setState(() => _filter = _SplitFilter.settled),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (visibleSplits.isEmpty)
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
@@ -405,12 +280,16 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        'No split bills yet.',
+                        allSplits.isEmpty
+                            ? 'No split bills yet.'
+                            : 'No splits match this filter.',
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Divide a shared hostel, food, or cab bill above to see each person’s exact share.',
+                        allSplits.isEmpty
+                            ? 'Use the Equal Split Calculator below to log a shared bill and track IOUs.'
+                            : 'Switch filter chips to view other split bills.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall,
                       ),
@@ -419,12 +298,358 @@ class _SplitBillScreenState extends State<SplitBillScreen> {
                 ),
               )
             else
-              for (final bill in savedSplits) ...[
+              for (final bill in visibleSplits) ...[
                 _SavedSplitCard(bill: bill),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.sm + 2),
               ],
+            const SizedBox(height: AppSpacing.lg),
+            if (_showCalculator)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            decoration: BoxDecoration(
+                              color: colors.stashContainer,
+                              borderRadius: AppRadii.input,
+                            ),
+                            child: Icon(
+                              Icons.calculate_outlined,
+                              color: colors.stashAccent,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Text(
+                            'Equal Split Calculator',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppTextInput(
+                        label: 'Bill title',
+                        controller: _titleController,
+                        hintText: 'e.g., Hostel Pizza Night',
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppTextInput(
+                        label: 'Total amount (₹)',
+                        controller: _amountController,
+                        hintText: 'e.g., 750',
+                        prefixText: '₹ ',
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (_) =>
+                            setState(() => _validationError = null),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Paid by me'),
+                        subtitle: Text(
+                          _paidByMe
+                              ? 'Friends owe you their share'
+                              : 'Someone else paid this bill',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        value: _paidByMe,
+                        onChanged: (value) => setState(() => _paidByMe = value),
+                      ),
+                      if (!_paidByMe) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        AppTextInput(
+                          label: 'Who paid?',
+                          controller: _payerController,
+                          hintText: 'e.g., Rohan',
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        children: [
+                          Text(
+                            'Participants',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const Spacer(),
+                          IconButton.outlined(
+                            tooltip: 'Remove participant',
+                            onPressed: _participantCount > _minParticipants
+                                ? () => _changeCount(-1)
+                                : null,
+                            icon: const Icon(Icons.remove_rounded, size: 18),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
+                            child: Text(
+                              '$_participantCount',
+                              style: BudgetFlowTheme.currencyStyle(
+                                theme.textTheme.titleLarge,
+                              ),
+                            ),
+                          ),
+                          IconButton.outlined(
+                            tooltip: 'Add participant',
+                            onPressed: _participantCount < _maxParticipants
+                                ? () => _changeCount(1)
+                                : null,
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      for (var i = 0; i < _participantCount; i++) ...[
+                        if (i > 0) const SizedBox(height: AppSpacing.sm),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _nameControllers[i],
+                                onChanged: (_) => setState(() {}),
+                                decoration: InputDecoration(
+                                  labelText:
+                                      i == 0 ? 'Person 1 (You)' : 'Friend $i',
+                                  isDense: true,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Container(
+                              constraints: const BoxConstraints(minWidth: 94),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: AppSpacing.sm + 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: totalPaise > 0
+                                    ? colors.stashContainer
+                                    : colors.cardMuted,
+                                borderRadius: AppRadii.input,
+                              ),
+                              child: Text(
+                                CurrencyUtils.formatINR(
+                                  shares[i],
+                                  showDecimals: hasRemainder,
+                                ),
+                                textAlign: TextAlign.right,
+                                style: BudgetFlowTheme.currencyStyle(
+                                  theme.textTheme.labelLarge?.copyWith(
+                                    color: totalPaise > 0
+                                        ? colors.stashAccent
+                                        : colors.mutedText,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (_validationError != null) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          _validationError!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.danger,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                      if (totalPaise > 0) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: colors.successContainer,
+                            borderRadius: AppRadii.input,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.verified_outlined,
+                                size: 18,
+                                color: colors.success,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  hasRemainder
+                                      ? 'Exact split verified: ${CurrencyUtils.formatINR(sumPaise, showDecimals: true)} (+₹0.01 remainder adjusted)'
+                                      : 'Exact split: ${CurrencyUtils.formatINR(shares.first)} each · total ${CurrencyUtils.formatINR(sumPaise)}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.success,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.lg),
+                      SizedBox(
+                        width: double.infinity,
+                        child: AppButton(
+                          label: 'Save Split Bill',
+                          icon: Icons.group_add_outlined,
+                          isBusy: _isSaving,
+                          onPressed: _handleSaveSplit,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _IouSummaryCard extends StatelessWidget {
+  const _IouSummaryCard({
+    required this.owedToMePaise,
+    required this.iOwePaise,
+    required this.pendingCount,
+    required this.settledCount,
+  });
+
+  final int owedToMePaise;
+  final int iOwePaise;
+  final int pendingCount;
+  final int settledCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.budgetColors;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('IOU Balance', style: theme.textTheme.titleMedium),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm + 2,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: pendingCount > 0
+                        ? colors.warningContainer
+                        : colors.successContainer,
+                    borderRadius: AppRadii.chip,
+                  ),
+                  child: Text(
+                    '$pendingCount pending · $settledCount settled',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: pendingCount > 0 ? colors.warning : colors.success,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: _IouBox(
+                    label: 'Owed to Me',
+                    amountPaise: owedToMePaise,
+                    accent: colors.success,
+                    container: colors.successContainer,
+                    icon: Icons.south_west_rounded,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: _IouBox(
+                    label: 'I Owe',
+                    amountPaise: iOwePaise,
+                    accent: iOwePaise > 0 ? colors.danger : colors.mutedText,
+                    container: iOwePaise > 0
+                        ? colors.dangerContainer
+                        : colors.cardMuted,
+                    icon: Icons.north_east_rounded,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IouBox extends StatelessWidget {
+  const _IouBox({
+    required this.label,
+    required this.amountPaise,
+    required this.accent,
+    required this.container,
+    required this.icon,
+  });
+
+  final String label;
+  final int amountPaise;
+  final Color accent;
+  final Color container;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: container,
+        borderRadius: AppRadii.input,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 14, color: accent),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: accent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            CurrencyUtils.formatINR(amountPaise),
+            style: BudgetFlowTheme.currencyStyle(
+              theme.textTheme.headlineSmall?.copyWith(
+                color: accent,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -434,6 +659,101 @@ class _SavedSplitCard extends StatelessWidget {
   const _SavedSplitCard({required this.bill});
 
   final SplitBill bill;
+
+  Future<void> _confirmToggleBill(BuildContext context) async {
+    final provider = context.read<BudgetProvider>();
+    final markSettled = !bill.isFullySettled;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(markSettled ? 'Mark bill settled?' : 'Reopen split bill?'),
+        content: Text(
+          markSettled
+              ? 'Mark all pending IOUs in "${bill.title}" as settled?'
+              : 'Reopen "${bill.title}" and mark friend shares as pending again?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(markSettled ? 'Mark Settled' : 'Reopen'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      provider.toggleSplitBillSettled(bill.id);
+    }
+  }
+
+  Future<void> _confirmToggleParticipant(
+    BuildContext context,
+    SplitParticipant participant,
+  ) async {
+    if (participant.isPayer) return;
+    final provider = context.read<BudgetProvider>();
+    final nextSettled = !participant.isSettled;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          nextSettled
+              ? 'Settle ${participant.name}’s share?'
+              : 'Mark ${participant.name} pending?',
+        ),
+        content: Text(
+          nextSettled
+              ? 'Confirm ${CurrencyUtils.formatINR(participant.sharePaise)} for "${bill.title}" is settled.'
+              : 'Switch ${participant.name}’s ${CurrencyUtils.formatINR(participant.sharePaise)} share back to pending.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      provider.toggleParticipantSettled(bill.id, participant.id);
+    }
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final provider = context.read<BudgetProvider>();
+    final colors = context.budgetColors;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete split bill?'),
+        content: Text('Remove "${bill.title}" and its IOU records?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.danger,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      provider.deleteSplitBill(bill.id);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -450,9 +770,19 @@ class _SavedSplitCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    bill.title,
-                    style: theme.textTheme.titleMedium,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        bill.title,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Paid by ${bill.payerName} · ${BudgetDateUtils.formatShortDate(bill.date)}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
                   ),
                 ),
                 Text(
@@ -463,39 +793,15 @@ class _SavedSplitCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Text(
-                  'Paid by ${bill.payerName} · ${bill.participants.length} people',
-                  style: theme.textTheme.bodySmall,
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 2,
+                IconButton(
+                  tooltip: 'Delete split bill',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 18,
+                    color: colors.mutedText,
                   ),
-                  decoration: BoxDecoration(
-                    color: settled
-                        ? colors.successContainer
-                        : colors.warningContainer,
-                    borderRadius: AppRadii.chip,
-                  ),
-                  child: Text(
-                    settled
-                        ? 'Settled'
-                        : '${CurrencyUtils.formatINR(bill.pendingPaise)} pending',
-                    style: BudgetFlowTheme.currencyStyle(
-                      theme.textTheme.bodySmall?.copyWith(
-                        color: settled ? colors.success : colors.warning,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
+                  onPressed: () => _confirmDelete(context),
                 ),
               ],
             ),
@@ -505,7 +811,18 @@ class _SavedSplitCard extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 for (final p in bill.participants)
-                  Chip(
+                  ActionChip(
+                    avatar: Icon(
+                      p.isPayer
+                          ? Icons.verified_rounded
+                          : (p.isSettled
+                              ? Icons.check_circle_rounded
+                              : Icons.schedule_rounded),
+                      size: 15,
+                      color: p.isPayer || p.isSettled
+                          ? colors.success
+                          : colors.warning,
+                    ),
                     label: Text(
                       '${p.name}: ${CurrencyUtils.formatINR(p.sharePaise)}',
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -515,7 +832,51 @@ class _SavedSplitCard extends StatelessWidget {
                     ),
                     backgroundColor: p.isSettled || p.isPayer
                         ? colors.successContainer
-                        : colors.cardMuted,
+                        : colors.warningContainer,
+                    onPressed: p.isPayer
+                        ? null
+                        : () => _confirmToggleParticipant(context, p),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm + 2,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: settled
+                        ? colors.successContainer
+                        : colors.warningContainer,
+                    borderRadius: AppRadii.chip,
+                  ),
+                  child: Text(
+                    settled
+                        ? 'All settled'
+                        : '${CurrencyUtils.formatINR(bill.pendingPaise)} pending',
+                    style: BudgetFlowTheme.currencyStyle(
+                      theme.textTheme.bodySmall?.copyWith(
+                        color: settled ? colors.success : colors.warning,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                if (settled)
+                  OutlinedButton.icon(
+                    onPressed: () => _confirmToggleBill(context),
+                    icon: const Icon(Icons.undo_rounded, size: 16),
+                    label: const Text('Reopen'),
+                  )
+                else
+                  FilledButton.icon(
+                    onPressed: () => _confirmToggleBill(context),
+                    icon: const Icon(Icons.check_rounded, size: 16),
+                    label: const Text('Mark Settled'),
                   ),
               ],
             ),
