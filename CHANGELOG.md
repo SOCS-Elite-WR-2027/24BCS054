@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6c7123e] - 2026-12-29 16:49:11 IST
+
+- **Progression**: `698b388` --> `847f17f` --> `6c7123e`
+- **Old Commit Hash**: `698b388` (changelog commit: `847f17f`)
+- **New Commit Hash**: `6c7123e`
+- **Timestamp (IST)**: `2026-12-29 16:49:11 IST`
+- **Commit Message**: `feat(track): support editing and deleting transactions`
+
+### Progression Summary
+Added tap-to-edit (opening AddEntryScreen pre-filled) and swipe/icon delete with AlertDialog confirmation and Undo snackbar on TrackScreen.
+Captured verified 1920x1200 Chrome screenshot at assets/screenshots/03-track-history.png showing populated grouped history and summary bar.
+Verified flutter analyze passes with 0 issues and widget tests pass (2/2).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this Track edit/delete commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [698b388] - 2026-12-29 16:43:11 IST
 
 - **Progression**: `2e48237` --> `0b77c74` --> `698b388`
