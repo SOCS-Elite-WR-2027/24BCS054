@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c25c19f] - 2026-12-29 17:07:39 IST
+
+- **Progression**: `072c3ce` --> `5535b33` --> `c25c19f`
+- **Old Commit Hash**: `072c3ce` (changelog commit: `5535b33`)
+- **New Commit Hash**: `c25c19f`
+- **Timestamp (IST)**: `2026-12-29 17:07:39 IST`
+- **Commit Message**: `feat(goals): add deposit, withdraw, and edit flows for stashes`
+
+### Progression Summary
+Added adjustStashBalance to BudgetProvider with non-negative guard and offline persistence.
+Upgraded GoalsScreen with animated progress bars, Add Money / Withdraw sheets (with quick INR chips), Edit goal, and Delete confirmation dialog.
+Captured verified 1920x1200 Chrome screenshot at assets/screenshots/05-savings-stashes.png (flutter analyze: 0 issues, 2/2 tests passing).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this Goals actions commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [072c3ce] - 2026-12-29 16:59:05 IST
 
 - **Progression**: `8b7f18f` --> `2fed1e7` --> `072c3ce`
