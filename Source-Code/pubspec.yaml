@@ -53,13 +53,13 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/logo/budgetflow_logo.png"
-  adaptive_icon_background: "#0F766E"
+  adaptive_icon_background: "#0F172A"
   adaptive_icon_foreground: "assets/logo/budgetflow_logo.png"
   web:
     generate: true
     image_path: "assets/logo/budgetflow_logo.png"
-    background_color: "#0F766E"
-    theme_color: "#0F766E"
+    background_color: "#0F172A"
+    theme_color: "#0F172A"
 
 # The following section is specific to Flutter packages.
 flutter:

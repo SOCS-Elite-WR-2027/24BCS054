@@ -6,10 +6,10 @@ Generated release binaries are copied here locally after a build and are **not c
 
 | Artifact | Path | Exact Size | Notes |
 |---|---|---|---|
-| **Android APK** | `apk/budgetflow-1.0.0.apk` | `53,109,943 bytes` (50.6 MB) | App label: **BudgetFlow**, ID: `com.example.budgetflow` |
-| **Android App Bundle** | `apk/budgetflow-1.0.0.aab` | `52,719,095 bytes` (50.3 MB) | App label: **BudgetFlow**, ID: `com.example.budgetflow` |
+| **Android APK** | `apk/budgetflow-1.0.0.apk` | `56,121,195 bytes` (53.5 MB) | App label: **BudgetFlow**, ID: `com.example.budgetflow`, updated BF logo |
+| **Android App Bundle** | `apk/budgetflow-1.0.0.aab` | `55,261,333 bytes` (52.7 MB) | App label: **BudgetFlow**, ID: `com.example.budgetflow`, updated BF logo |
 
-*Rebuilt on 2026-12-29 after renaming Android label/applicationId to BudgetFlow (`com.example.budgetflow`) and regenerating Android & Web launcher icons.*
+*Rebuilt on 2026-12-29 with the updated 2048×2048 BF BudgetFlow logo (`#0F172A` adaptive/web icon background), `android:label="BudgetFlow"`, and `applicationId = "com.example.budgetflow"`.*
 
 ## Rebuild Commands
 
