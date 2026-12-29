@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b75edd5] - 2026-12-29 19:21:45 IST
+
+- **Progression**: `8ee7218` --> `b75edd5`
+- **Old Commit Hash**: `8ee7218`
+- **New Commit Hash**: `b75edd5`
+- **Timestamp (IST)**: `2026-12-29 19:21:45 IST`
+- **Commit Message**: `docs(readme): update root README for BudgetFlow`
+
+### Progression Summary
+Replaced Common-Template placeholder in root README.md with full BudgetFlow documentation.
+Added logo header, offline-first overview, key features, tech stack, embedded 6-screenshot showcase, and repo layout.
+Documented exact release APK/AAB sizes (50.6 MB / 50.3 MB) and Windows keylogger source-only status.
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows/logs/ for this README commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [685f825] - 2026-12-29 18:59:46 IST
 
 - **Progression**: `5e9678d` --> `d9fbc26` --> `685f825`
