@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3e3b587] - 2026-12-29 16:26:42 IST
+
+- **Progression**: `b53e4a4` --> `b4430fd` --> `3e3b587`
+- **Old Commit Hash**: `b53e4a4` (changelog commit: `b4430fd`)
+- **New Commit Hash**: `3e3b587`
+- **Timestamp (IST)**: `2026-12-29 16:26:42 IST`
+- **Commit Message**: `feat(ui): add entry screen with custom calculator keypad`
+
+### Progression Summary
+Built KeypadWidget with custom 4x4 Material 3 layout and pure integer-paise CalculatorExpression (+, -, =, C, backspace).
+Built AddEntryScreen with Spent/Received toggle, live INR readout, category chips, title, date picker, notes, and double-tap Save guard.
+Verified flutter analyze passes with 0 issues and widget tests pass (2/2).
+
+### Keylogger Report
+Newest file in setup/keylogger/Windows/logs/ remains 2026-12-29__15-52-40.log (460 B, unchanged since 15:53:45 IST).
+No new keylogger entries were recorded in D:\BudgetFlow\setup\keylogger\Windows\logs/ for this entry-screen commit.
+Only verified metadata from the log directory is reported here.
+
+---
+
 ## [b53e4a4] - 2026-12-29 16:22:45 IST
 
 - **Progression**: `09a128b` --> `4743402` --> `b53e4a4`
